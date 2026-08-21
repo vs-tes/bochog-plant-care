@@ -174,7 +174,7 @@ h2 {
 
 .card {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: 1fr auto;
   gap: 8px;
   align-items: center;
   background: var(--card);
@@ -192,8 +192,11 @@ h2 {
   color: inherit;
 }
 
-.clone-btn {
-  padding: 8px 10px;
+.clone-btn,
+.water-btn {
+  padding: 10px 12px;
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 .header-actions {

@@ -509,6 +509,7 @@ async function renderHome() {
 
 function plantCard(p, selectMode, isSelected) {
   const extra = [p.fertilize?.key === "now" || p.fertilize?.key === "overdue" ? `<span class="badge soon">${p.fertilize.label}</span>` : "", p.repot?.key === "now" || p.repot?.key === "overdue" ? `<span class="badge soon">${p.repot.label}</span>` : ""].join("");
+  const wateredToday = p.lastWatered === todayIso();
   return `
     <article class="card ${selectMode ? "selecting" : ""}">
       ${selectMode ? `<input type="checkbox" data-select="${p.id}" ${isSelected ? "checked" : ""} />` : ""}
@@ -524,6 +525,13 @@ function plantCard(p, selectMode, isSelected) {
           </div>
         </div>
       </a>
+      ${
+        selectMode
+          ? ""
+          : `<button type="button" class="${wateredToday ? "ghost" : "primary"} water-btn" data-quick-water="${p.id}">${
+              wateredToday ? "Watered" : "Water"
+            }</button>`
+      }
     </article>
   `;
 }
@@ -890,6 +898,16 @@ app.addEventListener("click", async (e) => {
     homeState.selectMode = !homeState.selectMode;
     if (!homeState.selectMode) homeState.selected.clear();
     renderHome();
+    return;
+  }
+  const quickWater = e.target.closest("[data-quick-water]")?.dataset.quickWater;
+  if (quickWater) {
+    e.preventDefault();
+    const plant = await getPlant(quickWater);
+    if (plant) {
+      await markCare(plant, "water");
+      await renderHome();
+    }
     return;
   }
   if (e.target.id === "clearSelect") {
