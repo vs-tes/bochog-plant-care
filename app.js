@@ -208,6 +208,10 @@ const homeState = {
   selectMode: false,
   selected: new Set(),
 };
+const settingsState = {
+  locQuery: "",
+  typeQuery: "",
+};
 
 function todayIso() {
   return new Date().toISOString().slice(0, 10);
@@ -580,20 +584,48 @@ async function clonePlant(id) {
 }
 
 async function renderSettings() {
+  const locQ = settingsState.locQuery.trim().toLowerCase();
+  const typeQ = settingsState.typeQuery.trim().toLowerCase();
+  const locItems = LOCATIONS.map((loc, i) => ({ loc, i })).filter(({ loc }) => !locQ || loc.toLowerCase().includes(locQ));
+  const typeItems = Object.entries(PRESETS).filter(
+    ([, preset]) =>
+      !typeQ ||
+      [preset.label, preset.category].join(" ").toLowerCase().includes(typeQ)
+  );
   app.innerHTML = `
     <button class="ghost" data-go="#/">← All plants</button>
     <h1 style="margin: 8px 0 16px">Settings</h1>
 
+    <h2 class="section-title">Backup</h2>
+    <p class="hint">Export includes photos, rooms, plant names, care logs, and schedules. Import replaces data on this device.</p>
+    <div class="footer-links">
+      <button class="ghost" id="exportBtn">Export backup</button>
+      <label class="ghost file-btn">Import backup<input id="importFile" type="file" accept="application/json" /></label>
+    </div>
+
     <h2 class="section-title">Locations</h2>
     <p class="hint">Rooms used in the Location dropdown.</p>
+    <input class="search" id="locSearch" type="search" placeholder="Search rooms" value="${escapeAttr(settingsState.locQuery)}" />
+    <label class="field">Jump to a room
+      <select id="locJump">
+        <option value="">All rooms</option>
+        ${LOCATIONS.map((loc) => `<option value="${escapeAttr(loc)}" ${settingsState.locQuery === loc ? "selected" : ""}>${escapeHtml(loc)}</option>`).join("")}
+      </select>
+    </label>
     <ul class="edit-list">
-      ${LOCATIONS.map(
-        (loc, i) => `
+      ${
+        locItems.length
+          ? locItems
+              .map(
+                ({ loc, i }) => `
         <li>
           <input data-loc-index="${i}" value="${escapeAttr(loc)}" />
           <button type="button" class="danger compact" data-del-loc="${i}">Delete</button>
         </li>`
-      ).join("")}
+              )
+              .join("")
+          : `<li class="hint">No rooms match.</li>`
+      }
     </ul>
     <div class="add-row">
       <input id="newLocation" placeholder="New room" />
@@ -602,29 +634,35 @@ async function renderSettings() {
 
     <h2 class="section-title">Plant name (Type)</h2>
     <p class="hint">Names in the plant dropdown. Category is saved into notes when you pick one.</p>
+    <input class="search" id="typeSearch" type="search" placeholder="Search plant names" value="${escapeAttr(settingsState.typeQuery)}" />
+    <label class="field">Jump to a plant name
+      <select id="typeJump">
+        <option value="">All plant names</option>
+        ${Object.entries(PRESETS)
+          .map(([key, preset]) => `<option value="${key}" ${settingsState.typeQuery === preset.label ? "selected" : ""}>${escapeHtml(preset.label)}</option>`)
+          .join("")}
+      </select>
+    </label>
     <div class="type-list">
-      ${Object.entries(PRESETS)
-        .map(
-          ([key, preset]) => `
+      ${
+        typeItems.length
+          ? typeItems
+              .map(
+                ([key, preset]) => `
         <article class="type-card">
           <label>Name<input data-type-label="${key}" value="${escapeAttr(preset.label)}" /></label>
           <label>Category<textarea data-type-cat="${key}">${escapeHtml(preset.category || "")}</textarea></label>
           <button type="button" class="danger compact" data-del-type="${key}">Delete</button>
         </article>`
-        )
-        .join("")}
+              )
+              .join("")
+          : `<p class="hint">No plant names match.</p>`
+      }
     </div>
     <div class="type-card">
       <label>New name<input id="newTypeName" placeholder="Monstera" /></label>
       <label>Category<textarea id="newTypeCategory" placeholder="Tropical foliage plant"></textarea></label>
       <button type="button" class="primary" id="addType">Add plant name (Type)</button>
-    </div>
-
-    <h2 class="section-title">Backup</h2>
-    <p class="hint">Export includes photos, rooms, plant names, care logs, and schedules. Import replaces data on this device.</p>
-    <div class="footer-links">
-      <button class="ghost" id="exportBtn">Export backup</button>
-      <label class="ghost file-btn">Import backup<input id="importFile" type="file" accept="application/json" /></label>
     </div>
   `;
 }
@@ -1034,6 +1072,17 @@ app.addEventListener("change", async (e) => {
     await persistCatalog();
     return;
   }
+  if (e.target.id === "locJump") {
+    settingsState.locQuery = e.target.value;
+    renderSettings();
+    return;
+  }
+  if (e.target.id === "typeJump") {
+    const preset = PRESETS[e.target.value];
+    settingsState.typeQuery = preset ? preset.label : "";
+    renderSettings();
+    return;
+  }
   if (e.target.id === "locationFilter") {
     homeState.location = e.target.value;
     renderHome();
@@ -1063,16 +1112,29 @@ app.addEventListener("change", async (e) => {
 });
 
 app.addEventListener("input", (e) => {
-  if (e.target.id !== "search") return;
-  homeState.query = e.target.value;
   const start = e.target.selectionStart;
-  renderHome().then(() => {
-    const search = app.querySelector("#search");
-    if (!search) return;
-    search.focus();
-    search.setSelectionRange(start, start);
-  });
+  if (e.target.id === "search") {
+    homeState.query = e.target.value;
+    renderHome().then(() => restoreCaret("search", start));
+    return;
+  }
+  if (e.target.id === "locSearch") {
+    settingsState.locQuery = e.target.value;
+    renderSettings().then(() => restoreCaret("locSearch", start));
+    return;
+  }
+  if (e.target.id === "typeSearch") {
+    settingsState.typeQuery = e.target.value;
+    renderSettings().then(() => restoreCaret("typeSearch", start));
+  }
 });
+
+function restoreCaret(id, start) {
+  const el = app.querySelector(`#${id}`);
+  if (!el) return;
+  el.focus();
+  if (typeof start === "number") el.setSelectionRange(start, start);
+}
 
 window.addEventListener("hashchange", route);
 

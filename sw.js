@@ -1,4 +1,4 @@
-const CACHE = "bochog-v9";
+const CACHE = "bochog-v10";
 const ASSETS = [
   "./",
   "./index.html",

@@ -468,7 +468,7 @@ textarea {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 22px;
+  margin: 8px 0 22px;
   color: var(--muted);
   font-size: 13px;
 }
