@@ -609,8 +609,8 @@ async function renderSettings() {
     <h2 class="section-title">Theme</h2>
     <p class="hint">Choose a light or dark look for Bochog on this device.</p>
     <div class="theme-row">
-      <button type="button" class="chip ${THEME === "light" ? "active" : ""}" data-theme="light">Light</button>
-      <button type="button" class="chip ${THEME === "dark" ? "active" : ""}" data-theme="dark">Dark</button>
+      <button type="button" class="chip ${THEME === "light" ? "active" : ""}" data-theme-pick="light">Light</button>
+      <button type="button" class="chip ${THEME === "dark" ? "active" : ""}" data-theme-pick="dark">Dark</button>
     </div>
 
     <h2 class="section-title">Backup</h2>
@@ -932,12 +932,13 @@ async function route() {
 }
 
 app.addEventListener("click", (e) => {
-  const themePick = e.target.closest("[data-theme]")?.dataset.theme;
+  const themePick = e.target.closest("[data-theme-pick]")?.dataset.themePick;
   if (themePick) {
     e.preventDefault();
     applyTheme(themePick);
     persistCatalog();
     renderSettings();
+    return;
   }
   const goTo = e.target.closest("[data-go]")?.dataset.go;
   if (goTo) {
