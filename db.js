@@ -173,7 +173,12 @@ export async function saveConfig(config) {
   const db = await openDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction("settings", "readwrite");
-    tx.objectStore("settings").put({ id: "app", locations: config.locations, plantTypes: config.plantTypes });
+    tx.objectStore("settings").put({
+      id: "app",
+      locations: config.locations,
+      plantTypes: config.plantTypes,
+      theme: config.theme || "light",
+    });
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
@@ -206,7 +211,9 @@ export async function exportData() {
     plants,
     photos: encodedPhotos,
     logs,
-    config: config ? { locations: config.locations, plantTypes: config.plantTypes } : null,
+    config: config
+      ? { locations: config.locations, plantTypes: config.plantTypes, theme: config.theme || "light" }
+      : null,
   };
 }
 

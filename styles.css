@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --paper: #eef3ea;
   --card: #fbfaf4;
   --ink: #1c2a22;
@@ -9,10 +10,33 @@
   --terracotta: #c45c26;
   --sun: #c9a227;
   --mist: #4a7c8c;
+  --primary-ink: #f4f8f1;
+  --chip: #e3ebdc;
+  --danger-bg: #f4e4dc;
+  --danger-ink: #8a3314;
   --shadow: 0 10px 30px rgba(31, 61, 44, 0.08);
   --radius: 22px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #121a16;
+  --card: #1b2620;
+  --ink: #e7f0e5;
+  --muted: #9bb09f;
+  --line: #314338;
+  --forest: #8fbf9a;
+  --leaf: #8fbf9a;
+  --terracotta: #e08a5c;
+  --sun: #d4b85a;
+  --mist: #7eb0be;
+  --primary-ink: #121a16;
+  --chip: #24332b;
+  --danger-bg: #3a2420;
+  --danger-ink: #f0b8a4;
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
 }
 
 * {
@@ -115,7 +139,7 @@ h2 {
 
 .primary {
   background: var(--forest);
-  color: #f4f8f1;
+  color: var(--primary-ink);
 }
 
 .primary:disabled {
@@ -123,8 +147,8 @@ h2 {
 }
 
 .danger {
-  background: #f4e4dc;
-  color: #8a3314;
+  background: var(--danger-bg);
+  color: var(--danger-ink);
 }
 
 .ghost {
@@ -143,7 +167,7 @@ h2 {
 }
 
 .chip {
-  background: #e3ebdc;
+  background: var(--chip);
   color: var(--forest);
   border-radius: 999px;
   padding: 8px 12px;
@@ -152,7 +176,7 @@ h2 {
 
 .chip.active {
   background: var(--forest);
-  color: #f4f8f1;
+  color: var(--primary-ink);
 }
 
 .empty {
@@ -213,7 +237,7 @@ h2 {
   height: 42px;
   border: 0;
   border-radius: 50%;
-  background: #e3ebdc;
+  background: var(--chip);
   color: var(--forest);
   cursor: pointer;
   padding: 0;
@@ -330,9 +354,30 @@ h2 {
   color: var(--terracotta);
 }
 
-.badge.mist {
-  background: #d7e7ec;
-  color: var(--mist);
+html[data-theme="dark"] .badge.healthy {
+  background: #243a2c;
+  color: #9ad4a6;
+}
+
+html[data-theme="dark"] .badge.soon {
+  background: #3a3420;
+  color: #e2c56a;
+}
+
+html[data-theme="dark"] .badge.now,
+html[data-theme="dark"] .badge.overdue {
+  background: #3a2620;
+  color: #e08a5c;
+}
+
+html[data-theme="dark"] .badge.mist {
+  background: #1e3338;
+  color: #7eb0be;
+}
+
+html[data-theme="dark"] .thumb,
+html[data-theme="dark"] .detail-hero {
+  background: #24332b;
 }
 
 .detail-hero {
@@ -397,6 +442,25 @@ h2 {
   border-radius: 18px;
   padding: 16px;
   box-shadow: var(--shadow);
+}
+
+.form-top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 -4px 12px;
+  padding: 8px 4px;
+  background: var(--paper);
+}
+
+.theme-row {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 18px;
 }
 
 .form {

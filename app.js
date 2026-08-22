@@ -212,6 +212,7 @@ const settingsState = {
   locQuery: "",
   typeQuery: "",
 };
+let THEME = localStorage.getItem("bochog-theme") || "light";
 
 function todayIso() {
   return new Date().toISOString().slice(0, 10);
@@ -348,12 +349,21 @@ function slugify(name) {
 }
 
 async function persistCatalog() {
-  await saveConfig({ locations: LOCATIONS, plantTypes: PRESETS });
+  await saveConfig({ locations: LOCATIONS, plantTypes: PRESETS, theme: THEME });
+}
+
+function applyTheme(theme) {
+  THEME = theme === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = THEME;
+  localStorage.setItem("bochog-theme", THEME);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = THEME === "dark" ? "#121a16" : "#1f3d2c";
 }
 
 function applyConfig(config) {
   if (config?.locations?.length) LOCATIONS = config.locations;
   if (config?.plantTypes && Object.keys(config.plantTypes).length) PRESETS = config.plantTypes;
+  if (config?.theme) applyTheme(config.theme);
 }
 
 function logoSvg() {
@@ -596,6 +606,13 @@ async function renderSettings() {
     <button class="ghost" data-go="#/">← All plants</button>
     <h1 style="margin: 8px 0 16px">Settings</h1>
 
+    <h2 class="section-title">Theme</h2>
+    <p class="hint">Choose a light or dark look for Bochog on this device.</p>
+    <div class="theme-row">
+      <button type="button" class="chip ${THEME === "light" ? "active" : ""}" data-theme="light">Light</button>
+      <button type="button" class="chip ${THEME === "dark" ? "active" : ""}" data-theme="dark">Dark</button>
+    </div>
+
     <h2 class="section-title">Backup</h2>
     <p class="hint">Export includes photos, rooms, plant names, care logs, and schedules. Import replaces data on this device.</p>
     <div class="footer-links">
@@ -754,7 +771,10 @@ async function renderForm(id) {
   const justCloned = plant && sessionStorage.getItem("bochogJustCloned") === plant.id;
   if (justCloned) sessionStorage.removeItem("bochogJustCloned");
   app.innerHTML = `
-    <button class="ghost" data-go="${plant ? `#/plant/${plant.id}` : "#/"}">← Cancel</button>
+    <div class="form-top">
+      <button class="ghost" type="button" data-go="${plant ? `#/plant/${plant.id}` : "#/"}">← Cancel</button>
+      <button class="primary" type="submit" form="plantForm">Save plant</button>
+    </div>
     <h1 style="margin: 8px 0 16px">${justCloned ? "Cloned plant" : plant ? "Edit plant" : "New plant"}</h1>
     ${justCloned ? `<p class="hint">Same photo, room, and watering schedule. Rename it or change the location, then save.</p>` : ""}
     <form class="form" id="plantForm">
@@ -803,7 +823,6 @@ async function renderForm(id) {
         <label>Last repotted<input name="lastRepotted" type="date" value="${v.lastRepotted}" /></label>
       </div>
       <label>Notes<textarea name="notes" placeholder="Likes to dry out a little…">${escapeHtml(v.notes)}</textarea></label>
-      <button class="primary" type="submit">Save plant</button>
       ${plant ? `<button class="ghost" type="button" id="cloneBtn">Clone as new plant</button>` : ""}
       ${plant ? `<button class="danger" type="button" id="deleteBtn">Delete plant</button>` : ""}
     </form>
@@ -913,6 +932,13 @@ async function route() {
 }
 
 app.addEventListener("click", (e) => {
+  const themePick = e.target.closest("[data-theme]")?.dataset.theme;
+  if (themePick) {
+    e.preventDefault();
+    applyTheme(themePick);
+    persistCatalog();
+    renderSettings();
+  }
   const goTo = e.target.closest("[data-go]")?.dataset.go;
   if (goTo) {
     e.preventDefault();
@@ -1139,6 +1165,7 @@ function restoreCaret(id, start) {
 window.addEventListener("hashchange", route);
 
 async function boot() {
+  applyTheme(localStorage.getItem("bochog-theme") || "light");
   try {
     applyConfig(await getConfig());
     await persistCatalog();
