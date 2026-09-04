@@ -1,0 +1,790 @@
+{
+  "schemaVersion": 1,
+  "kind": "plant-care-knowledge",
+  "notes": "Static offline catalog. User plants are stored separately. Species entries can later carry careOverrides without changing this shape.",
+  "types": [
+    {
+      "id": "dracaenas",
+      "label": "Dracaenas",
+      "aliases": ["dracaena", "lucky bamboo", "corn plant", "sanderiana", "marginata", "fragrans"],
+      "defaults": { "light": "medium", "waterEveryDays": 10, "fertilizeEveryDays": 45, "repotEveryMonths": 24 },
+      "care": {
+        "watering": {
+          "spring": "Water when the top 2–3 cm of mix is dry. Keep evenly moist, never soggy.",
+          "summer": "Check weekly. Water thoroughly and empty the saucer after 15 minutes.",
+          "fall": "Stretch the interval as growth slows. Let more of the mix dry between waterings.",
+          "winter": "Water sparingly. Cool, low-light rooms often need 2–3 weeks between drinks."
+        },
+        "light": {
+          "low": "Survives, but expect slower growth and duller color.",
+          "medium": "Best everyday placement: a few meters from a bright window.",
+          "bright": "Bright indirect light keeps variegated canes colorful.",
+          "direct": "Harsh midday sun can scorch leaves. Morning sun only, if any."
+        },
+        "humidity": "Average home humidity is fine. Avoid placing next to heating vents.",
+        "temperature": "18–27°C. Protect from drafts and temperatures below 13°C.",
+        "soil": "Well-draining indoor mix with perlite or bark. Do not use dense garden soil.",
+        "fertilizer": "Balanced houseplant feed at half strength in spring and summer only."
+      },
+      "maintenance": {
+        "repotting": "Every 2 years, or when roots circle the pot. Use a pot only 2–5 cm wider.",
+        "pruning": "Cut canes just above a node to control height. New shoots appear below the cut.",
+        "propagation": "Stem cuttings in water or mix; lucky bamboo roots easily in clean water.",
+        "growthRate": "Slow to moderate indoors.",
+        "matureSize": "60 cm to 2 m depending on species and pot size."
+      },
+      "troubleshooting": {
+        "commonIssues": ["Brown leaf tips from fluoride or dry air", "Yellow lower leaves as older foliage ages", "Floppy canes from overwatering"],
+        "pestPrevention": "Wipe leaves monthly. Inspect new plants for spider mites and mealybugs.",
+        "diseasePrevention": "Never leave the pot sitting in water. Use room-temperature water.",
+        "overwatering": "Yellowing, soft stems, sour soil, and sudden leaf drop.",
+        "underwatering": "Crispy brown edges, curling leaves, and very light, dry mix."
+      },
+      "education": {
+        "tips": ["Use filtered or distilled water if tap water browns the tips.", "Rotate the pot monthly so canes grow evenly."],
+        "trivia": ["Lucky bamboo is a Dracaena, not a true bamboo."],
+        "funFacts": ["Some Dracaena species can live for decades as houseplants."],
+        "petSafety": { "cats": "Toxic if chewed — can cause vomiting.", "dogs": "Toxic if chewed — keep out of reach." }
+      },
+      "species": [
+        { "id": "dracaena-marginata", "name": "Dracaena marginata", "alsoKnownAs": ["Dragon tree"] },
+        { "id": "dracaena-fragrans", "name": "Dracaena fragrans", "alsoKnownAs": ["Corn plant"] },
+        { "id": "dracaena-sanderiana", "name": "Dracaena sanderiana", "alsoKnownAs": ["Lucky bamboo"] }
+      ]
+    },
+    {
+      "id": "hoyas",
+      "label": "Hoyas",
+      "aliases": ["hoya", "wax plant", "carnosa", "kerrii", "pubicalyx"],
+      "defaults": { "light": "bright", "waterEveryDays": 10, "fertilizeEveryDays": 30, "repotEveryMonths": 24 },
+      "care": {
+        "watering": {
+          "spring": "Water when the mix is mostly dry. Hoyas prefer a light drought between drinks.",
+          "summer": "Water more often in heat, especially in small hanging pots.",
+          "fall": "Reduce frequency as nights cool. Do not keep constantly wet.",
+          "winter": "Water sparingly. Many Hoyas rest and bloom better after a drier winter."
+        },
+        "light": {
+          "low": "Will live but rarely flowers.",
+          "medium": "Acceptable for foliage; flowering is less reliable.",
+          "bright": "Ideal: bright indirect light near an east or west window.",
+          "direct": "Gentle morning sun is welcome. Hot afternoon sun can bleach leaves."
+        },
+        "humidity": "40–60%. They enjoy humidity but do not need routine misting.",
+        "temperature": "16–27°C. Keep above 12°C.",
+        "soil": "Chunky aroid/orchid-style mix: bark, perlite, and a little peat or coco.",
+        "fertilizer": "Bloom or balanced feed at half strength in the growing season."
+      },
+      "maintenance": {
+        "repotting": "Hoyas like to be slightly root-bound. Repot only every 2–3 years.",
+        "pruning": "Do not cut off peduncles (the woody spurs) — flowers return on the same spurs.",
+        "propagation": "Stem cuttings with at least one node, in mix or water.",
+        "growthRate": "Moderate; vines can lengthen quickly once established.",
+        "matureSize": "Trailing or climbing vines from 50 cm to several meters."
+      },
+      "troubleshooting": {
+        "commonIssues": ["No flowers from too little light", "Yellow leaves from wet soil", "Wrinkled leaves from thirst or root rot"],
+        "pestPrevention": "Check leaf undersides for mealybugs, especially in leaf axils.",
+        "diseasePrevention": "Airy mix and unglazed or well-draining pots prevent rot.",
+        "overwatering": "Soft yellow leaves, black stems, and moldy mix.",
+        "underwatering": "Thin, wrinkled, or taco-folded leaves that firm up after watering."
+      },
+      "education": {
+        "tips": ["Let vines climb a trellis if you want more blooms.", "A slightly snug pot often encourages flowering."],
+        "trivia": ["Hoya flowers are often sweetly scented at night."],
+        "funFacts": ["Some people call Hoya carnosa the wax plant because the blooms look like porcelain."],
+        "petSafety": { "cats": "Generally considered non-toxic, but chewing can still upset a stomach.", "dogs": "Generally considered non-toxic; discourage chewing." }
+      },
+      "species": [
+        { "id": "hoya-carnosa", "name": "Hoya carnosa", "alsoKnownAs": ["Wax plant"] },
+        { "id": "hoya-kerrii", "name": "Hoya kerrii", "alsoKnownAs": ["Sweetheart Hoya"] },
+        { "id": "hoya-pubicalyx", "name": "Hoya pubicalyx" }
+      ]
+    },
+    {
+      "id": "peperomias",
+      "label": "Peperomias",
+      "aliases": ["peperomia", "watermelon peperomia", "raindrop", "rosso"],
+      "defaults": { "light": "medium", "waterEveryDays": 10, "fertilizeEveryDays": 30, "repotEveryMonths": 18 },
+      "care": {
+        "watering": {
+          "spring": "Water when the top half of the pot feels dry. Thick leaves store water.",
+          "summer": "Water a little more often, but still avoid soggy mix.",
+          "fall": "Lengthen the gap between waterings.",
+          "winter": "Water lightly. Overwatering in winter is the main cause of collapse."
+        },
+        "light": {
+          "low": "Foliage may lose pattern and stretch.",
+          "medium": "Good for most compact Peperomias.",
+          "bright": "Best color on watermelon and variegated types.",
+          "direct": "Usually too strong; leaves scorch easily."
+        },
+        "humidity": "Average to slightly humid. Bathrooms with a window work well.",
+        "temperature": "18–26°C. Avoid cold windowsills at night.",
+        "soil": "Light, airy mix. Add perlite so roots never sit wet.",
+        "fertilizer": "Half-strength balanced feed monthly in spring and summer."
+      },
+      "maintenance": {
+        "repotting": "Shallow-rooted — use a snug pot. Repot every 1–2 years.",
+        "pruning": "Pinch leggy stems to keep a compact mound.",
+        "propagation": "Leaf or stem cuttings; many types root from a single leaf.",
+        "growthRate": "Slow to moderate.",
+        "matureSize": "Usually 15–35 cm tall."
+      },
+      "troubleshooting": {
+        "commonIssues": ["Dropping leaves after a cold draft", "Black stems from overwatering", "Faded variegation in low light"],
+        "pestPrevention": "Watch for mealybugs in dense foliage.",
+        "diseasePrevention": "Water the soil, not the crown, on rosette types.",
+        "overwatering": "Translucent or mushy leaves and collapsing stems.",
+        "underwatering": "Wrinkled, limp leaves that crisp at the edges."
+      },
+      "education": {
+        "tips": ["They are excellent desk plants because they stay small.", "Do not bury the crown when repotting."],
+        "trivia": ["Peperomia is related to black pepper, not to succulents, even when leaves look fleshy."],
+        "funFacts": ["There are well over a thousand Peperomia species."],
+        "petSafety": { "cats": "Generally non-toxic.", "dogs": "Generally non-toxic." }
+      },
+      "species": [
+        { "id": "peperomia-argyreia", "name": "Peperomia argyreia", "alsoKnownAs": ["Watermelon Peperomia"] },
+        { "id": "peperomia-polybotrya", "name": "Peperomia polybotrya", "alsoKnownAs": ["Raindrop"] },
+        { "id": "peperomia-caperata-rosso", "name": "Peperomia caperata Rosso" }
+      ]
+    },
+    {
+      "id": "philodendrons",
+      "label": "Philodendrons",
+      "aliases": ["philodendron", "birkin", "prince of orange", "heartleaf", "brasil", "hederaceum"],
+      "defaults": { "light": "bright", "waterEveryDays": 7, "fertilizeEveryDays": 30, "repotEveryMonths": 12 },
+      "care": {
+        "watering": {
+          "spring": "Water when the top 2–3 cm is dry. Growth picks up — do not let it bone-dry for long.",
+          "summer": "Often weekly. Water thoroughly until it drains, then discard runoff.",
+          "fall": "Slow down slightly as days shorten.",
+          "winter": "Allow the mix to dry a bit more. Cool rooms need less water."
+        },
+        "light": {
+          "low": "Heartleaf types tolerate it; colorful cultivars fade.",
+          "medium": "Solid everyday light for most vining types.",
+          "bright": "Best for Birkin, Prince of Orange, and other colorful cultivars.",
+          "direct": "Avoid hot sun; leaves bleach and crisp."
+        },
+        "humidity": "40–60% is comfortable. Dry air browns edges on thinner-leaved types.",
+        "temperature": "18–29°C. Keep above 15°C.",
+        "soil": "Chunky aroid mix: indoor soil, bark, and perlite.",
+        "fertilizer": "Balanced liquid feed monthly in spring and summer."
+      },
+      "maintenance": {
+        "repotting": "Yearly for fast growers, or when roots fill the pot.",
+        "pruning": "Cut vines above a node to branch. Use clean shears.",
+        "propagation": "Node cuttings in water or mix root readily.",
+        "growthRate": "Moderate to fast in good light.",
+        "matureSize": "Vines several meters, or upright types 40–90 cm."
+      },
+      "troubleshooting": {
+        "commonIssues": ["Yellow leaves from wet soil", "Pale new leaves from low light", "Leggy vines reaching for a window"],
+        "pestPrevention": "Inspect for thrips and spider mites on new growth.",
+        "diseasePrevention": "Airy mix and good airflow around dense plants.",
+        "overwatering": "Yellow lower leaves, wet heavy soil, fungus gnats.",
+        "underwatering": "Drooping leaves that perk up after watering, dry crispy tips."
+      },
+      "education": {
+        "tips": ["Give climbing types a moss pole for larger leaves.", "Wipe dust off leaves so they can photosynthesize."],
+        "trivia": ["Prince of Orange flushes coppery new leaves that later turn green."],
+        "funFacts": ["Philodendron means 'tree lover' — many species climb trees in the wild."],
+        "petSafety": { "cats": "Toxic — calcium oxalate crystals cause oral irritation.", "dogs": "Toxic — chewing can cause drooling and vomiting." }
+      },
+      "species": [
+        { "id": "philodendron-prince-of-orange", "name": "Prince of Orange" },
+        { "id": "philodendron-birkin", "name": "Philodendron Birkin" },
+        { "id": "philodendron-hederaceum", "name": "Heartleaf Philodendron" },
+        { "id": "philodendron-brasil", "name": "Philodendron Brasil" }
+      ]
+    },
+    {
+      "id": "pothos",
+      "label": "Pothos",
+      "aliases": ["pothos", "epipremnum", "devil's ivy", "golden pothos", "marble queen", "n'joy", "neon"],
+      "defaults": { "light": "medium", "waterEveryDays": 7, "fertilizeEveryDays": 30, "repotEveryMonths": 12 },
+      "care": {
+        "watering": {
+          "spring": "Water when the top third of the mix is dry. Leaves that taco slightly are a useful cue.",
+          "summer": "Often weekly in warm rooms. Drain well.",
+          "fall": "Increase the dry-down time between waterings.",
+          "winter": "Every 10–14 days is common. When in doubt, wait a day."
+        },
+        "light": {
+          "low": "Golden pothos copes well; variegated types may revert to green.",
+          "medium": "Excellent all-purpose placement.",
+          "bright": "Keeps neon and marble patterns strong.",
+          "direct": "Can burn; filtered sun only."
+        },
+        "humidity": "Average home air is fine.",
+        "temperature": "17–29°C. Avoid cold drafts.",
+        "soil": "Standard indoor mix with extra perlite.",
+        "fertilizer": "Monthly in spring and summer at half to full strength."
+      },
+      "maintenance": {
+        "repotting": "Every 1–2 years, or when water runs straight through.",
+        "pruning": "Trim long vines to keep a full hanging basket.",
+        "propagation": "One of the easiest plants to root in water from a node cutting.",
+        "growthRate": "Fast in decent light.",
+        "matureSize": "Vines 1–3 m indoors; much longer in nature."
+      },
+      "troubleshooting": {
+        "commonIssues": ["All-green leaves on variegated cultivars in low light", "Brown spots from sunburn", "Yellow leaves from chronic wetness"],
+        "pestPrevention": "Rarely pest-prone; still check new cuttings before mixing with other plants.",
+        "diseasePrevention": "Do not leave vines sitting in a vase of stale water indefinitely if you want a pot plant later.",
+        "overwatering": "Yellowing, black stems near the soil, and a sour smell.",
+        "underwatering": "Very droopy vines and dry, curled leaves."
+      },
+      "education": {
+        "tips": ["A hanging pot or high shelf shows off trailing vines.", "If a vine is bare, cut it back so new growth fills in."],
+        "trivia": ["Often called devil's ivy because it is so hard to kill."],
+        "funFacts": ["Pothos can help you learn watering: it visibly droops, then recovers."],
+        "petSafety": { "cats": "Toxic if chewed.", "dogs": "Toxic if chewed." }
+      },
+      "species": [
+        { "id": "pothos-golden", "name": "Golden Pothos" },
+        { "id": "pothos-neon", "name": "Neon Pothos" },
+        { "id": "pothos-marble-queen", "name": "Marble Queen" },
+        { "id": "pothos-njoy", "name": "N'Joy Pothos" }
+      ]
+    },
+    {
+      "id": "sansevierias",
+      "label": "Sansevierias (Snake Plants)",
+      "aliases": ["sansevieria", "snake plant", "trifasciata", "laurentii", "moonshine", "cylindrica", "dracaena trifasciata"],
+      "defaults": { "light": "low", "waterEveryDays": 21, "fertilizeEveryDays": 60, "repotEveryMonths": 24 },
+      "care": {
+        "watering": {
+          "spring": "Water deeply, then wait until the mix is dry. These plants fail from kindness (too much water).",
+          "summer": "Every 2–3 weeks is typical. Always check dryness first.",
+          "fall": "Stretch watering further as light drops.",
+          "winter": "Monthly or less in cool rooms. Never water a cold, wet plant."
+        },
+        "light": {
+          "low": "Famous for tolerating dim corners, though growth will be slow.",
+          "medium": "Healthy everyday light.",
+          "bright": "Stronger light means sturdier leaves and better color.",
+          "direct": "Can take some sun; acclimate slowly to avoid burn."
+        },
+        "humidity": "Low humidity is fine. They are desert-adapted.",
+        "temperature": "15–29°C. Keep above 10°C.",
+        "soil": "Cactus/succulent mix, or indoor mix with lots of grit and perlite.",
+        "fertilizer": "Light feeding 2–3 times in the growing season only."
+      },
+      "maintenance": {
+        "repotting": "Every 2–3 years. They like a snug pot and can crack cheap plastic when packed.",
+        "pruning": "Remove damaged leaves at the soil line. Do not cut leaf tips for looks — it will not regrow a point.",
+        "propagation": "Division of rhizomes is most reliable. Leaf cuttings may lose variegation.",
+        "growthRate": "Slow.",
+        "matureSize": "20 cm (dwarf) to 1.2 m (tall Laurentii types)."
+      },
+      "troubleshooting": {
+        "commonIssues": ["Mushy base from winter overwatering", "Wrinkled leaves from long drought", "Leaning leaves in very low light"],
+        "pestPrevention": "Mealybugs can hide in the rosette; wipe with a cloth if seen.",
+        "diseasePrevention": "Terracotta pots and gritty mix are the best insurance.",
+        "overwatering": "Soft, yellowing leaves that collapse from the base — often fatal.",
+        "underwatering": "Thin, curling, or folding leaves and bone-dry mix."
+      },
+      "education": {
+        "tips": ["When unsure, wait another week before watering.", "Wipe dust off the tall leaves so they stay handsome."],
+        "trivia": ["Many snake plants are now classified as Dracaena trifasciata, but they are still grouped here as Sansevierias."],
+        "funFacts": ["They are among the most forgiving houseplants for beginners."],
+        "petSafety": { "cats": "Mildly toxic if eaten.", "dogs": "Mildly toxic if eaten." }
+      },
+      "species": [
+        { "id": "sansevieria-laurentii", "name": "Laurentii" },
+        { "id": "sansevieria-moonshine", "name": "Moonshine" },
+        { "id": "sansevieria-cylindrica", "name": "Cylindrica" }
+      ]
+    },
+    {
+      "id": "succulents",
+      "label": "Succulents",
+      "aliases": ["succulent", "aloe", "echeveria", "jade", "haworthia", "sedum", "cactus", "portulacaria", "yucca"],
+      "defaults": { "light": "direct", "waterEveryDays": 14, "fertilizeEveryDays": 45, "repotEveryMonths": 24 },
+      "care": {
+        "watering": {
+          "spring": "Soak thoroughly, then let the mix dry completely. Growth resumes now.",
+          "summer": "Water when leaves look slightly less plump. Heat plus wet soil causes rot — drainage is everything.",
+          "fall": "Reduce water as days shorten. Many types prepare to rest.",
+          "winter": "Rare, light waterings only. Some types want an almost dry rest."
+        },
+        "light": {
+          "low": "Will stretch (etiolate) and lose compact shape.",
+          "medium": "Bare minimum for a few shade-tolerant types like Haworthia.",
+          "bright": "Good for many indoor succulents if a window is strong.",
+          "direct": "Best: several hours of sun. South or west windows, or a grow light."
+        },
+        "humidity": "Low. Stuffy, damp rooms invite rot and fungus.",
+        "temperature": "15–29°C. Many types dislike cold, wet winters.",
+        "soil": "Gritty cactus mix. At least 50% mineral (pumice, perlite, grit).",
+        "fertilizer": "Weak cactus fertilizer a few times in spring and summer."
+      },
+      "maintenance": {
+        "repotting": "Every 2 years, preferably in spring. Use a pot with a real drain hole.",
+        "pruning": "Twist off spent flower stalks. Behead stretched plants and reroot the top.",
+        "propagation": "Leaves, offsets, or stem cuttings — let the cut callus before planting.",
+        "growthRate": "Slow to moderate.",
+        "matureSize": "5 cm buttons to small shrubs, depending on type."
+      },
+      "troubleshooting": {
+        "commonIssues": ["Stretching toward the window", "Mushy leaves from overwatering", "Sunburn after a sudden move outdoors"],
+        "pestPrevention": "Inspect for mealybugs in leaf crevices and around roots.",
+        "diseasePrevention": "Never mist succulents. Keep leaves dry.",
+        "overwatering": "Translucent, mushy leaves and a blackening stem.",
+        "underwatering": "Shriveled, thin leaves that wrinkle but stay firm, not mushy."
+      },
+      "education": {
+        "tips": ["Give more light before you give more water.", "Aloe and jade are thirstier than tiny Echeverias."],
+        "trivia": ["Portulacaria afra (dwarf jade) is not a true jade plant, but it wants similar care."],
+        "funFacts": ["Many succulents close their pores by day and take in CO₂ at night."],
+        "petSafety": { "cats": "Depends on species — Aloe is toxic; some others are safer. Keep unknown types out of reach.", "dogs": "Depends on species — Aloe is toxic if chewed." }
+      },
+      "species": [
+        { "id": "aloe-vera", "name": "Aloe Vera" },
+        { "id": "echeveria", "name": "Echeveria" },
+        { "id": "portulacaria-afra", "name": "Dwarf Jade (Portulacaria afra)" },
+        { "id": "haworthia", "name": "Haworthia" }
+      ]
+    },
+    {
+      "id": "ferns",
+      "label": "Ferns",
+      "aliases": ["fern", "boston fern", "maidenhair", "bird's nest", "nephrolepis", "adiantum", "asplenium"],
+      "defaults": { "light": "medium", "waterEveryDays": 4, "fertilizeEveryDays": 30, "repotEveryMonths": 12 },
+      "care": {
+        "watering": {
+          "spring": "Keep the mix evenly moist, like a wrung-out sponge. Do not let it bake dry.",
+          "summer": "Check every few days, especially hanging baskets. Dryness crisps fronds fast.",
+          "fall": "Keep moist but not swampy as light fades.",
+          "winter": "Still never bone-dry, but ease off if the room is cool."
+        },
+        "light": {
+          "low": "Some ferns cope; maidenhair usually does not.",
+          "medium": "Ideal: north or east window, or a few meters from a bright window.",
+          "bright": "Filtered bright light is fine. Avoid hot glass.",
+          "direct": "Scorches fronds. Not recommended."
+        },
+        "humidity": "High. 50%+ is happier. Group plants or use a tray of pebbles and water.",
+        "temperature": "16–24°C. Hot, dry air is the enemy.",
+        "soil": "Rich, moisture-retentive mix that still drains. Add coco coir or peat.",
+        "fertilizer": "Half-strength balanced feed monthly in the growing season."
+      },
+      "maintenance": {
+        "repotting": "When the basket is root-packed, usually yearly for Boston ferns.",
+        "pruning": "Snip brown fronds at the base. Do not shear the whole plant unless reviving it.",
+        "propagation": "Division in spring for most Boston types.",
+        "growthRate": "Moderate to fast when humidity is right.",
+        "matureSize": "30–90 cm, depending on type."
+      },
+      "troubleshooting": {
+        "commonIssues": ["Crispy fronds from dry air", "Yellowing from waterlogged soil", "Sudden drop after a move"],
+        "pestPrevention": "Watch for scale and spider mites if the air is too dry.",
+        "diseasePrevention": "Good airflow; do not pack wet fronds against a wall.",
+        "overwatering": "Yellow, limp fronds and sour soil despite 'loving water'.",
+        "underwatering": "Crisp, gray-green fronds that do not recover."
+      },
+      "education": {
+        "tips": ["Bathrooms with a window are classic fern rooms.", "If a Boston fern crisps, cut it back and keep the mix evenly moist to regrow."],
+        "trivia": ["Ferns reproduce with spores, not flowers."],
+        "funFacts": ["Bird's nest ferns collect debris in the wild the way a nest would."],
+        "petSafety": { "cats": "Most common indoor ferns are non-toxic, but confirm the exact species.", "dogs": "Most common indoor ferns are non-toxic, but confirm the exact species." }
+      },
+      "species": [
+        { "id": "boston-fern", "name": "Boston Fern" },
+        { "id": "maidenhair-fern", "name": "Maidenhair Fern" },
+        { "id": "birds-nest-fern", "name": "Bird's Nest Fern" }
+      ]
+    },
+    {
+      "id": "staghorn-ferns",
+      "label": "Staghorn Ferns",
+      "aliases": ["staghorn", "platycerium", "elkhorn"],
+      "defaults": { "light": "bright", "waterEveryDays": 7, "fertilizeEveryDays": 30, "repotEveryMonths": 24 },
+      "care": {
+        "watering": {
+          "spring": "Soak the mount or basket until fully wet, then let it dry to just damp.",
+          "summer": "Soak weekly in hot weather. Shield fronds from harsh afternoon sun.",
+          "fall": "Lengthen the dry period between soaks.",
+          "winter": "Water less often. A mounted plant should not stay dripping in a cold room."
+        },
+        "light": {
+          "low": "Weak growth and dull antler fronds.",
+          "medium": "Acceptable if the room is still fairly bright.",
+          "bright": "Best: bright indirect light, like an epiphyte on a tree.",
+          "direct": "Dappled or morning sun only. Hot sun burns the antlers."
+        },
+        "humidity": "Moderate to high. They appreciate bathroom or kitchen humidity.",
+        "temperature": "16–27°C. Protect from frost and icy windows.",
+        "soil": "Not potting soil. Mount on wood with sphagnum, or use a very chunky epiphyte mix.",
+        "fertilizer": "Dilute feed in the soak water monthly in spring and summer."
+      },
+      "maintenance": {
+        "repotting": "Remount when the shield fronds outgrow the board. Do not peel off brown basal shields — they protect the plant.",
+        "pruning": "Only remove fully dead antler fronds. Leave the papery shields.",
+        "propagation": "Pups/offsets can be cut away when they have their own shields.",
+        "growthRate": "Slow to moderate.",
+        "matureSize": "40 cm to well over 1 m across on a mature mount."
+      },
+      "troubleshooting": {
+        "commonIssues": ["Black mushy base from constant wetness", "Pale antlers from too little light", "People removing the brown shields by mistake"],
+        "pestPrevention": "Scale can hide under shields; inspect occasionally.",
+        "diseasePrevention": "Let the moss almost dry before the next soak.",
+        "overwatering": "Black, rotting rhizome and a sour smell at the mount.",
+        "underwatering": "Limp, wrinkled antler fronds and bone-dry moss."
+      },
+      "education": {
+        "tips": ["A monthly shower soak is an easy watering method.", "Brown basal fronds are normal armor, not dead waste."],
+        "trivia": ["Staghorns are epiphytes — they grow on trees, not in forest soil."],
+        "funFacts": ["The fertile 'antler' fronds can produce dusty spores on the underside."],
+        "petSafety": { "cats": "Generally considered non-toxic.", "dogs": "Generally considered non-toxic." }
+      },
+      "species": [
+        { "id": "platycerium-bifurcatum", "name": "Platycerium bifurcatum", "alsoKnownAs": ["Common staghorn"] }
+      ]
+    },
+    {
+      "id": "ficus",
+      "label": "Ficus",
+      "aliases": ["ficus", "rubber", "elastica", "altissima", "microcarpa", "fiddle", "lyrata", "benjamina"],
+      "defaults": { "light": "bright", "waterEveryDays": 10, "fertilizeEveryDays": 30, "repotEveryMonths": 18 },
+      "care": {
+        "watering": {
+          "spring": "Water when the top 3–5 cm is dry. Consistent moisture beats a flood-and-drought cycle.",
+          "summer": "Thirst increases with light and heat. Water thoroughly, then drain.",
+          "fall": "Reduce as growth slows. Drafty windows can trigger leaf drop.",
+          "winter": "Water less. The most common winter problem is wet, cold roots."
+        },
+        "light": {
+          "low": "Leaf drop and sparse growth. Ficus wants a real window.",
+          "medium": "Some types cope; fiddle-leaf usually sulks.",
+          "bright": "Ideal for rubber trees, Altissima, and Microcarpa.",
+          "direct": "Morning sun is helpful. Harsh midday sun can scorch."
+        },
+        "humidity": "Average to moderate. Dry winter heat causes crispy edges.",
+        "temperature": "18–27°C. They hate being moved and hate cold drafts.",
+        "soil": "Well-draining indoor mix. A slightly larger pot than the root ball.",
+        "fertilizer": "Monthly in spring and summer with balanced feed."
+      },
+      "maintenance": {
+        "repotting": "Every 18–24 months. Ficus dislikes frequent upheaval.",
+        "pruning": "Prune in spring. Wear gloves — sap can irritate skin and stain.",
+        "propagation": "Stem cuttings; rubber tree cuttings root more reliably with a node and some bottom heat.",
+        "growthRate": "Moderate indoors; faster in strong light.",
+        "matureSize": "1–3 m as indoor trees if allowed."
+      },
+      "troubleshooting": {
+        "commonIssues": ["Sudden leaf drop after moving the plant", "Sticky sap or leaf drop from drafts", "Yellow leaves from overwatering"],
+        "pestPrevention": "Check for scale and spider mites on Ficus benjamina especially.",
+        "diseasePrevention": "Wipe leaves; dusty plants hide pests and grow poorly.",
+        "overwatering": "Yellowing, dropping leaves, and wet heavy soil.",
+        "underwatering": "Crispy edges, curling, and a flush of dropped older leaves."
+      },
+      "education": {
+        "tips": ["Pick a bright spot and leave it there.", "Rotate a quarter-turn weekly for an even canopy."],
+        "trivia": ["Ficus elastica was once a commercial rubber source."],
+        "funFacts": ["Indoor rubber trees can live for decades if they are not moved constantly."],
+        "petSafety": { "cats": "Toxic — sap is irritating.", "dogs": "Toxic — sap is irritating." }
+      },
+      "species": [
+        { "id": "ficus-elastica", "name": "Rubber Plant (Ficus elastica)" },
+        { "id": "ficus-altissima", "name": "Ficus Altissima" },
+        { "id": "ficus-microcarpa", "name": "Ficus Microcarpa" },
+        { "id": "ficus-lyrata", "name": "Fiddle Leaf Fig" }
+      ]
+    },
+    {
+      "id": "calathea-maranta",
+      "label": "Calathea / Maranta",
+      "aliases": ["calathea", "maranta", "goeppertia", "prayer plant", "rattlesnake", "orbifolia", "leuconeura"],
+      "defaults": { "light": "medium", "waterEveryDays": 5, "fertilizeEveryDays": 30, "repotEveryMonths": 12 },
+      "care": {
+        "watering": {
+          "spring": "Keep evenly moist with filtered or distilled water. Tap water often browns the edges.",
+          "summer": "Do not let the mix dry out completely. Check every few days.",
+          "fall": "Keep moist but slightly less frequent as light drops.",
+          "winter": "Still never bone-dry. Use lukewarm water only."
+        },
+        "light": {
+          "low": "Patterns fade; Maranta copes better than most Calatheas.",
+          "medium": "Ideal understory light — no harsh sun.",
+          "bright": "Only if well filtered. Too much light bleaches the paint-like patterns.",
+          "direct": "Will scorch. Avoid."
+        },
+        "humidity": "High. 50–60%+ keeps edges from crisping.",
+        "temperature": "18–26°C. No cold drafts, no heater blast.",
+        "soil": "Light, moisture-holding mix that still drains. Never compacted.",
+        "fertilizer": "Half-strength monthly in spring and summer. They are light feeders."
+      },
+      "maintenance": {
+        "repotting": "Yearly in spring into a pot only slightly larger.",
+        "pruning": "Trim crispy leaves at the base. New leaves will replace them if conditions improve.",
+        "propagation": "Division of the rhizome when repotting.",
+        "growthRate": "Moderate in humid, stable conditions.",
+        "matureSize": "20–60 cm depending on species."
+      },
+      "troubleshooting": {
+        "commonIssues": ["Crispy edges from dry air or tap water", "Curling leaves from thirst or low humidity", "Faded patterns from too much sun"],
+        "pestPrevention": "Spider mites love dry Calatheas — humidity helps prevent them.",
+        "diseasePrevention": "Do not bury the crown. Empty saucers.",
+        "overwatering": "Yellowing, soft stems, and fungus gnats.",
+        "underwatering": "Tightly curled leaves and crispy margins."
+      },
+      "education": {
+        "tips": ["Maranta (prayer plant) folds its leaves at night — that movement is normal.", "If edges always brown, switch to filtered water before changing anything else."],
+        "trivia": ["Many 'Calatheas' in shops are now named Goeppertia."],
+        "funFacts": ["Prayer plants move daily — leaves rise at night and lower by day."],
+        "petSafety": { "cats": "Generally non-toxic.", "dogs": "Generally non-toxic." }
+      },
+      "species": [
+        { "id": "calathea-orbifolia", "name": "Calathea orbifolia" },
+        { "id": "calathea-lancifolia", "name": "Rattlesnake Plant" },
+        { "id": "maranta-leuconeura", "name": "Maranta leuconeura", "alsoKnownAs": ["Red prayer plant"] }
+      ]
+    },
+    {
+      "id": "orchids",
+      "label": "Orchids",
+      "aliases": ["orchid", "phalaenopsis", "moth orchid", "dendrobium"],
+      "defaults": { "light": "bright", "waterEveryDays": 7, "fertilizeEveryDays": 21, "repotEveryMonths": 18 },
+      "care": {
+        "watering": {
+          "spring": "Water when roots turn silvery. Soak bark, then drain fully — never leave the crown wet.",
+          "summer": "Often weekly. Hot rooms dry bark fast.",
+          "fall": "Many Phalaenopsis set spikes as nights cool. Keep a regular soak-and-drain rhythm.",
+          "winter": "Water less if the plant is in a cool room. Ice-cube watering is not recommended."
+        },
+        "light": {
+          "low": "Foliage survives but blooming is unlikely.",
+          "medium": "Minimum for a moth orchid to rebloom.",
+          "bright": "Best: east window or sheer-curtained south/west.",
+          "direct": "Burns leaves. Use a curtain."
+        },
+        "humidity": "40–60%. A pebble tray helps in dry homes.",
+        "temperature": "18–27°C days, with a slight night drop to encourage spikes.",
+        "soil": "Orchid bark, not regular potting soil. Roots need air.",
+        "fertilizer": "Weak 'weekly, weakly' orchid feed, flushed with plain water once a month."
+      },
+      "maintenance": {
+        "repotting": "Every 1–2 years when bark breaks down. Do it after blooming.",
+        "pruning": "After flowers fade, cut the spike above a node on Phalaenopsis, or to the base if the spike has browned.",
+        "propagation": "Keiki (baby plants) on spikes can be potted when roots form. Division for some genera.",
+        "growthRate": "Slow. A new leaf or two per year is success.",
+        "matureSize": "Usually 20–60 cm plus an arching flower spike."
+      },
+      "troubleshooting": {
+        "commonIssues": ["Crown rot from water in the center", "Wrinkled leaves from dehydrated roots", "No rebloom from too little light"],
+        "pestPrevention": "Inspect flowers and undersides for mealybugs and scale.",
+        "diseasePrevention": "Water in the morning, keep the crown dry, and use a clear pot if possible so you can see roots.",
+        "overwatering": "Mushy brown roots and a collapsing plant.",
+        "underwatering": "Leathery, accordion-wrinkled leaves and papery silver roots."
+      },
+      "education": {
+        "tips": ["Silvery roots mean water; plump green roots mean wait.", "Do not pot orchids in ordinary soil."],
+        "trivia": ["Phalaenopsis is the moth orchid — the type most often sold in supermarkets."],
+        "funFacts": ["A healthy moth orchid can bloom for months, then rebloom on the same plant for years."],
+        "petSafety": { "cats": "Phalaenopsis is generally non-toxic.", "dogs": "Phalaenopsis is generally non-toxic." }
+      },
+      "species": [
+        { "id": "phalaenopsis", "name": "Phalaenopsis (moth orchid)" },
+        { "id": "dendrobium", "name": "Dendrobium" }
+      ]
+    },
+    {
+      "id": "peace-lily",
+      "label": "Peace Lily",
+      "aliases": ["peace lily", "spathiphyllum"],
+      "defaults": { "light": "medium", "waterEveryDays": 7, "fertilizeEveryDays": 30, "repotEveryMonths": 18 },
+      "care": {
+        "watering": {
+          "spring": "Water when the plant just starts to droop, then soak and drain. Do not leave it wilted for days.",
+          "summer": "Often weekly. They are dramatic when thirsty and bounce back quickly.",
+          "fall": "A little less often as light drops.",
+          "winter": "Let the top of the mix dry. Cold + wet causes yellowing."
+        },
+        "light": {
+          "low": "Survives and stays green; flowers are rare.",
+          "medium": "Good foliage; occasional blooms.",
+          "bright": "Best chance of white spathes. No hot sun.",
+          "direct": "Burns the leaves. Avoid."
+        },
+        "humidity": "Moderate to high. Brown tips in dry winter air are common.",
+        "temperature": "18–26°C. Keep away from AC blasts.",
+        "soil": "Rich indoor mix that stays lightly moist but drains.",
+        "fertilizer": "Half-strength monthly in spring and summer. Too much feed browns tips."
+      },
+      "maintenance": {
+        "repotting": "When roots crowd the pot, usually every 1–2 years.",
+        "pruning": "Cut spent flower stalks at the base. Remove yellow leaves cleanly.",
+        "propagation": "Divide the clump when repotting.",
+        "growthRate": "Moderate.",
+        "matureSize": "40–80 cm for common indoor types."
+      },
+      "troubleshooting": {
+        "commonIssues": ["Brown tips from dry air or fertilizer", "No flowers in low light", "Yellow leaves from overwatering"],
+        "pestPrevention": "Check for spider mites if the air is very dry.",
+        "diseasePrevention": "Empty the saucer; they like moisture, not a swamp.",
+        "overwatering": "Yellow leaves, limp stems, and wet soil even when 'thirsty looking'.",
+        "underwatering": "A full dramatic droop; leaves should perk within hours of watering."
+      },
+      "education": {
+        "tips": ["Use the droop as a watering alarm, but try to water just before a hard wilt.", "Wipe leaves — peace lilies show dust."],
+        "trivia": ["The white 'flower' is a spathe; the real flowers are on the spike inside."],
+        "funFacts": ["They are popular because they clearly tell you when they need water."],
+        "petSafety": { "cats": "Toxic — calcium oxalate crystals.", "dogs": "Toxic — calcium oxalate crystals." }
+      },
+      "species": [
+        { "id": "spathiphyllum-wallisii", "name": "Spathiphyllum wallisii" }
+      ]
+    },
+    {
+      "id": "spider-plants",
+      "label": "Spider Plants",
+      "aliases": ["spider plant", "chlorophytum", "bonnie", "airplane plant"],
+      "defaults": { "light": "bright", "waterEveryDays": 7, "fertilizeEveryDays": 30, "repotEveryMonths": 18 },
+      "care": {
+        "watering": {
+          "spring": "Water when the top 2 cm is dry. They like consistency, not soggy roots.",
+          "summer": "Often weekly. Hanging pots dry faster.",
+          "fall": "Slow down as growth eases.",
+          "winter": "Water less. Brown tips are often from salts or fluoride, not just dryness."
+        },
+        "light": {
+          "low": "Survives; stripes may fade and growth slows.",
+          "medium": "Solid everyday light.",
+          "bright": "Best for strong variegation and more babies (spiderettes).",
+          "direct": "Hot sun can bleach and burn."
+        },
+        "humidity": "Average. They are tougher than tropical foliage plants.",
+        "temperature": "13–27°C. Quite tolerant.",
+        "soil": "Standard indoor mix with decent drainage.",
+        "fertilizer": "Monthly in spring and summer. Flush the pot now and then to reduce salt buildup."
+      },
+      "maintenance": {
+        "repotting": "When the pot is packed with thick white roots — they often split cheap pots.",
+        "pruning": "Trim brown tips with clean scissors if you want a tidy look.",
+        "propagation": "Pot up the hanging babies once they have little roots.",
+        "growthRate": "Fast in good light.",
+        "matureSize": "30–50 cm plus hanging stems of plantlets."
+      },
+      "troubleshooting": {
+        "commonIssues": ["Brown tips from tap water or fertilizer salts", "Pale leaves from too much sun", "No babies until the plant is mature and a bit snug in its pot"],
+        "pestPrevention": "Aphids sometimes find the plantlets; rinse them off.",
+        "diseasePrevention": "Do not let the crown sit in water.",
+        "overwatering": "Yellow center leaves and mushy roots.",
+        "underwatering": "Collapsed, dull leaves and a very light pot."
+      },
+      "education": {
+        "tips": ["Filtered water reduces brown tips.", "A slightly root-bound plant often produces more spiderettes."],
+        "trivia": ["Also called the airplane plant because of the hanging plantlets."],
+        "funFacts": ["One mature plant can produce many babies, which is how collections grow."],
+        "petSafety": { "cats": "Generally non-toxic, though some cats chew it like grass and may vomit.", "dogs": "Generally non-toxic." }
+      },
+      "species": [
+        { "id": "chlorophytum-comosum", "name": "Chlorophytum comosum" },
+        { "id": "chlorophytum-bonnie", "name": "Bonnie" }
+      ]
+    },
+    {
+      "id": "syngonium",
+      "label": "Syngonium",
+      "aliases": ["syngonium", "arrowhead", "white butterfly", "neon robusta"],
+      "defaults": { "light": "medium", "waterEveryDays": 7, "fertilizeEveryDays": 30, "repotEveryMonths": 12 },
+      "care": {
+        "watering": {
+          "spring": "Water when the top 2–3 cm is dry. Arrowhead vines like even moisture while growing.",
+          "summer": "Often weekly. Climbing plants in airy mix dry faster.",
+          "fall": "Allow a slightly longer dry-down.",
+          "winter": "Water less; cold wet mix yellows the leaves."
+        },
+        "light": {
+          "low": "Green types cope; pink and white cultivars fade and stretch.",
+          "medium": "Good for most arrowheads.",
+          "bright": "Keeps White Butterfly and neon types colorful.",
+          "direct": "Bleaches and burns. Avoid."
+        },
+        "humidity": "Moderate. Extra humidity helps thin, colorful leaves.",
+        "temperature": "18–27°C.",
+        "soil": "Chunky aroid mix, same idea as Philodendron.",
+        "fertilizer": "Monthly in the growing season."
+      },
+      "maintenance": {
+        "repotting": "Yearly for vigorous vines.",
+        "pruning": "Pinch tips to keep a bushy plant, or let it climb a pole.",
+        "propagation": "Node cuttings root easily in water or mix.",
+        "growthRate": "Fast in good light.",
+        "matureSize": "Bushy 30–40 cm, or climbing 1 m+."
+      },
+      "troubleshooting": {
+        "commonIssues": ["Leggy vines in low light", "Brown edges on highly variegated leaves", "Yellowing from wet feet"],
+        "pestPrevention": "Spider mites in dry rooms; rinse foliage occasionally.",
+        "diseasePrevention": "Airy mix and drainage holes.",
+        "overwatering": "Yellow lower leaves and limp stems.",
+        "underwatering": "Droop and crispy edges, especially on white patches."
+      },
+      "education": {
+        "tips": ["Juvenile leaves are arrow-shaped; mature climbing leaves become more lobed.", "A moss pole encourages larger adult foliage."],
+        "trivia": ["Syngonium is an aroid, in the same family as Philodendron and Pothos."],
+        "funFacts": ["White Butterfly is popular because the pale arrows show from across the room."],
+        "petSafety": { "cats": "Toxic if chewed.", "dogs": "Toxic if chewed." }
+      },
+      "species": [
+        { "id": "syngonium-white-butterfly", "name": "White Butterfly" },
+        { "id": "syngonium-neon-robusta", "name": "Neon Robusta" }
+      ]
+    },
+    {
+      "id": "miscellaneous",
+      "label": "Miscellaneous Houseplants",
+      "aliases": ["monstera", "alocasia", "dieffenbachia", "ivy", "hedera", "zz plant", "zamioculcas", "yucca", "other"],
+      "defaults": { "light": "medium", "waterEveryDays": 7, "fertilizeEveryDays": 30, "repotEveryMonths": 12 },
+      "care": {
+        "watering": {
+          "spring": "Water when the top few centimeters are dry unless the species is a known exception (ZZ and succulents want it drier).",
+          "summer": "Increase frequency with heat and light. Always drain saucers.",
+          "fall": "Growth slows — stretch the interval.",
+          "winter": "Most houseplants need less water. Overwatering is the main winter risk."
+        },
+        "light": {
+          "low": "ZZ plant and some ivies cope; colorful tropicals usually do not.",
+          "medium": "A safe default when you are unsure.",
+          "bright": "Best for Monsteras, Alocasias, and most foliage plants.",
+          "direct": "Only for plants known to want sun. Assume no unless the type is a succulent."
+        },
+        "humidity": "Average home humidity for hardy types; tropical foliage prefers 40%+.",
+        "temperature": "18–27°C is a safe indoor range for most.",
+        "soil": "Well-draining indoor mix. Add bark and perlite for aroids; grit for arid types.",
+        "fertilizer": "Balanced feed monthly in spring and summer. Skip in winter."
+      },
+      "maintenance": {
+        "repotting": "When roots fill the pot or water rushes through without soaking.",
+        "pruning": "Remove yellow or damaged leaves at the base with clean tools.",
+        "propagation": "Depends on the plant: cuttings for ivy and Dieffenbachia, division for ZZ, node cuttings for Monstera.",
+        "growthRate": "Varies widely.",
+        "matureSize": "From compact desk plants to large indoor trees."
+      },
+      "troubleshooting": {
+        "commonIssues": ["Unclear identity leading to the wrong watering rhythm", "Pests introduced on a new nursery plant", "Leaf drop after a sudden location change"],
+        "pestPrevention": "Quarantine new plants for a week and inspect undersides of leaves.",
+        "diseasePrevention": "Match watering to the plant, not to a calendar guess.",
+        "overwatering": "Yellow leaves, fungus gnats, and wet heavy soil.",
+        "underwatering": "Crispy edges, droop, and a pot that feels unusually light."
+      },
+      "education": {
+        "tips": ["If you later identify the plant, change its Plant Type so the matching care guide appears.", "When in doubt, more light and less water is safer than the reverse for most mixed collections."],
+        "trivia": ["This category is the safe home for plants that do not match a built-in group."],
+        "funFacts": ["You can add a custom Plant Type in Settings if you collect a group that is missing here."],
+        "petSafety": { "cats": "Varies by species — Monstera, Dieffenbachia, Alocasia, and ivy are toxic. Identify the plant.", "dogs": "Varies by species — identify the plant before assuming it is safe." }
+      },
+      "species": [
+        { "id": "monstera-deliciosa", "name": "Monstera deliciosa" },
+        { "id": "alocasia", "name": "Alocasia" },
+        { "id": "dieffenbachia", "name": "Dieffenbachia" },
+        { "id": "english-ivy", "name": "English Ivy" },
+        { "id": "zz-plant", "name": "ZZ Plant" }
+      ]
+    }
+  ]
+}

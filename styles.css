@@ -9,7 +9,6 @@
   --leaf: #3f7a4e;
   --terracotta: #c45c26;
   --sun: #c9a227;
-  --mist: #4a7c8c;
   --primary-ink: #f4f8f1;
   --chip: #e3ebdc;
   --danger-bg: #f4e4dc;
@@ -31,7 +30,6 @@ html[data-theme="dark"] {
   --leaf: #8fbf9a;
   --terracotta: #e08a5c;
   --sun: #d4b85a;
-  --mist: #7eb0be;
   --primary-ink: #121a16;
   --chip: #24332b;
   --danger-bg: #3a2420;
@@ -53,7 +51,7 @@ body {
 }
 
 body {
-  padding-top: var(--safe-top);
+  padding: 0;
 }
 
 button,
@@ -68,15 +66,93 @@ img {
   display: block;
 }
 
-#app {
+#shell {
   max-width: 480px;
   margin: 0 auto;
   min-height: 100dvh;
-  padding: 18px 18px calc(28px + var(--safe-bottom));
+  padding: 0 18px calc(28px + var(--safe-bottom));
+}
+
+#app {
+  padding-top: 12px;
 }
 
 #app.has-batch {
   padding-bottom: calc(96px + var(--safe-bottom));
+}
+
+.app-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--paper);
+  margin: 0 -18px;
+  padding: calc(10px + var(--safe-top)) 18px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.app-toolbar-inner {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.toolbar-spacer {
+  flex: 1;
+  min-width: 8px;
+}
+
+.toolbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.toolbar-brand .logo {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.toolbar-brand-text {
+  display: grid;
+  min-width: 0;
+}
+
+.toolbar-brand .eyebrow {
+  line-height: 1.2;
+}
+
+.toolbar-title {
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 650;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.primary.compact {
+  padding: 10px 14px;
+  font-size: 14px;
+}
+
+.app-toolbar .icon-btn:disabled,
+.app-toolbar .primary:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.page-title {
+  margin: 4px 0 16px;
 }
 
 .top {
@@ -85,6 +161,11 @@ img {
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 18px;
+}
+
+.home-tools {
+  justify-content: flex-end;
+  margin-bottom: 10px;
 }
 
 .brand {
@@ -221,6 +302,26 @@ h2 {
   padding: 10px 12px;
   font-size: 13px;
   white-space: nowrap;
+}
+
+.card-actions {
+  display: grid;
+  gap: 6px;
+  justify-items: stretch;
+  align-self: start;
+}
+
+.order-btns {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.icon-btn.small {
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .header-actions {
@@ -370,11 +471,6 @@ html[data-theme="dark"] .badge.overdue {
   color: #e08a5c;
 }
 
-html[data-theme="dark"] .badge.mist {
-  background: #1e3338;
-  color: #7eb0be;
-}
-
 html[data-theme="dark"] .thumb,
 html[data-theme="dark"] .detail-hero {
   background: #24332b;
@@ -404,7 +500,7 @@ html[data-theme="dark"] .detail-hero {
 
 .actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 10px;
   margin: 16px 0;
 }
@@ -444,17 +540,19 @@ html[data-theme="dark"] .detail-hero {
   box-shadow: var(--shadow);
 }
 
-.form-top {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0 -4px 12px;
-  padding: 8px 4px;
-  background: var(--paper);
+.form-actions {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 4px;
+  padding-top: 8px;
+}
+
+.form-error {
+  background: var(--danger-bg);
+  color: var(--danger-ink);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin: 0 0 12px;
 }
 
 .theme-row {
@@ -596,7 +694,7 @@ textarea {
   position: sticky;
   bottom: calc(8px + var(--safe-bottom));
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  grid-template-columns: 1fr auto;
   gap: 8px;
   padding: 10px;
   background: var(--card);
@@ -631,4 +729,70 @@ textarea {
 
 .log li:last-child {
   border-bottom: 0;
+}
+
+.type-card.built-in {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.type-card.built-in .hint {
+  margin: 0;
+}
+
+.knowledge {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.knowledge-card {
+  background: var(--card);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 4px 16px 14px;
+}
+
+.knowledge-card summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 12px 0;
+  color: var(--ink);
+}
+
+.knowledge-sub {
+  margin: 12px 0 6px;
+  font-size: 14px;
+  font-family: Outfit, "Segoe UI", sans-serif;
+}
+
+.knowledge-list {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  color: var(--ink);
+}
+
+.facts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.facts div {
+  display: grid;
+  gap: 4px;
+}
+
+.facts dt {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  line-height: 1.45;
 }

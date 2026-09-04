@@ -1,10 +1,13 @@
-const CACHE = "bochog-v12";
+const CACHE = "bochog-v14";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
   "./db.js",
+  "./knowledge.js",
+  "./migrate.js",
+  "./knowledge/catalog.json",
   "./manifest.webmanifest",
   "./icons/icon.svg",
   "./icons/icon-180.png",

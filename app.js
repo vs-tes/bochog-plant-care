@@ -9,10 +9,23 @@ import {
   importData,
   listLogs,
   listPlants,
+  migrateLocalData,
+  movePlant,
+  nextSortOrder,
   saveConfig,
   savePhoto,
   savePlant,
 } from "./db.js";
+import {
+  ADD_CUSTOM_TYPE_VALUE,
+  allTypeOptions,
+  getCareProfile,
+  loadCatalog,
+  MISC_TYPE_ID,
+  speciesNamesForType,
+  typeLabel,
+} from "./knowledge.js";
+import { SCHEMA_VERSION } from "./migrate.js";
 
 const LIGHT = {
   low: "Low light",
@@ -35,169 +48,17 @@ let LOCATIONS = [
   "Toilet 2F",
 ];
 
-let PRESETS = {
-  aloe: {
-    label: "Aloe Vera",
-    category: "Succulent (stemless, fleshy leaves)",
-    light: "direct",
-    waterEveryDays: 14,
-    mistEveryDays: 0,
-    fertilizeEveryDays: 45,
-    repotEveryMonths: 24,
-  },
-  calathea: {
-    label: "Calathea (Goeppertia spp.)",
-    category: "Tropical foliage plant; prayer-plant type (high-humidity understory)",
-    light: "medium",
-    waterEveryDays: 5,
-    mistEveryDays: 2,
-    fertilizeEveryDays: 30,
-    repotEveryMonths: 12,
-  },
-  jade: {
-    label: "Dwarf Jade (Portulacaria afra)",
-    category: "Succulent shrub",
-    light: "direct",
-    waterEveryDays: 14,
-    mistEveryDays: 0,
-    fertilizeEveryDays: 45,
-    repotEveryMonths: 24,
-  },
-  ivy: {
-    label: "English Ivy (Hedera helix)",
-    category: "Vining/climbing plant (evergreen climber)",
-    light: "medium",
-    waterEveryDays: 7,
-    mistEveryDays: 3,
-    fertilizeEveryDays: 30,
-    repotEveryMonths: 18,
-  },
-  altissima: {
-    label: "Ficus Altissima",
-    category: "Tree-type indoor plant (Moraceae family)",
-    light: "bright",
-    waterEveryDays: 10,
-    mistEveryDays: 0,
-    fertilizeEveryDays: 30,
-    repotEveryMonths: 18,
-  },
-  microcarpa: {
-    label: "Ficus Microcarpa",
-    category: "Tree-type indoor plant (Moraceae; often bonsai-trained)",
-    light: "bright",
-    waterEveryDays: 10,
-    mistEveryDays: 0,
-    fertilizeEveryDays: 30,
-    repotEveryMonths: 24,
-  },
-  rubberIndoor: {
-    label: "Indoor Rubber Tree (Ficus elastica)",
-    category: "Tree-type indoor plant (latex-bearing Moraceae)",
-    light: "bright",
-    waterEveryDays: 10,
-    mistEveryDays: 0,
-    fertilizeEveryDays: 30,
-    repotEveryMonths: 18,
-  },
-  orchid: {
-    label: "Orchid (general)",
-    category: "Epiphytic flowering plant (many genera; aerial-root growth)",
-    light: "bright",
-    waterEveryDays: 7,
-    mistEveryDays: 3,
-    fertilizeEveryDays: 21,
-    repotEveryMonths: 18,
-  },
-  dieffenbachia: {
-    label: "Dieffenbachia Camille",
-    category: "Tropical aroid foliage plant (Araceae)",
-    light: "medium",
-    waterEveryDays: 7,
-    mistEveryDays: 2,
-    fertilizeEveryDays: 30,
-    repotEveryMonths: 12,
-  },
-  birkin: {
-    label: "Philodendron Birkin",
-    category: "Tropical aroid foliage plant (upright/clumping)",
-    light: "bright",
-    waterEveryDays: 7,
-    mistEveryDays: 1,
-    fertilizeEveryDays: 30,
-    repotEveryMonths: 12,
-  },
-  pothos: {
-    label: "Pothos (Epipremnum aureum)",
-    category: "Trailing/vining aroid (low-maintenance)",
-    light: "medium",
-    waterEveryDays: 7,
-    mistEveryDays: 0,
-    fertilizeEveryDays: 30,
-    repotEveryMonths: 12,
-  },
-  rubber: {
-    label: "Rubber Plant (Ficus elastica)",
-    category: "Tree-type indoor plant (same as Indoor Rubber Tree)",
-    light: "bright",
-    waterEveryDays: 10,
-    mistEveryDays: 0,
-    fertilizeEveryDays: 30,
-    repotEveryMonths: 18,
-  },
-  snake: {
-    label: "Snake Plant (Dracaena trifasciata)",
-    category: "Succulent-like upright foliage plant (rosette growth)",
-    light: "low",
-    waterEveryDays: 21,
-    mistEveryDays: 0,
-    fertilizeEveryDays: 60,
-    repotEveryMonths: 24,
-  },
-  yucca: {
-    label: "Yucca",
-    category: "Arid-type woody rosette plant (xeric desert plant)",
-    light: "direct",
-    waterEveryDays: 14,
-    mistEveryDays: 0,
-    fertilizeEveryDays: 45,
-    repotEveryMonths: 24,
-  },
-  alocasia: {
-    label: "Alocasia",
-    category: "Tropical aroid foliage plant (upright, large leaves)",
-    light: "bright",
-    waterEveryDays: 5,
-    mistEveryDays: 2,
-    fertilizeEveryDays: 30,
-    repotEveryMonths: 12,
-  },
-  maranta: {
-    label: "Maranta (Maranta leuconeura)",
-    category: "Prayer-plant type tropical foliage plant (distinct from Calathea/Goeppertia)",
-    light: "medium",
-    waterEveryDays: 5,
-    mistEveryDays: 2,
-    fertilizeEveryDays: 30,
-    repotEveryMonths: 12,
-  },
-  bamboo: {
-    label: "Lucky Bamboo (Dracaena sanderiana)",
-    category: "Dracaena-type cane plant (not a true bamboo)",
-    light: "medium",
-    waterEveryDays: 7,
-    mistEveryDays: 0,
-    fertilizeEveryDays: 45,
-    repotEveryMonths: 24,
-  },
-};
+let CUSTOM_TYPES = [];
+let MIGRATION_REPORT = null;
 
 const LOG_LABELS = {
   water: "Watered",
-  mist: "Misted",
   fertilize: "Fertilized",
   repot: "Repotted",
 };
 
+const shell = document.getElementById("shell");
+const toolbar = document.getElementById("toolbar");
 const app = document.getElementById("app");
 const photoUrls = new Map();
 const homeState = {
@@ -251,11 +112,6 @@ function daysUntil(iso) {
   return Math.round((b - a) / 86400000);
 }
 
-function nextDate(last, every) {
-  if (!last || !every) return null;
-  return addDays(last, every);
-}
-
 function intervalStatus(last, every, { months = false, empty, overdue, now, soon, healthy }) {
   if (!every) return null;
   const next = last ? (months ? addMonths(last, every) : addDays(last, every)) : null;
@@ -275,15 +131,6 @@ function waterStatus(plant) {
     soon: (d) => `Due soon · ${d}d`,
     healthy: "Healthy",
   });
-}
-
-function mistStatus(plant) {
-  if (!plant.mistEveryDays) return null;
-  const next = nextDate(plant.lastMisted, plant.mistEveryDays);
-  if (!next) return { key: "mist", label: "Mist soon", next: null };
-  const delta = daysUntil(next);
-  if (delta <= 0) return { key: "mist", label: "Mist now", next };
-  return null;
 }
 
 function fertilizeStatus(plant) {
@@ -334,22 +181,34 @@ function uid() {
   return crypto.randomUUID();
 }
 
-function slugify(name) {
-  const base = String(name || "plant")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "") || "plant";
-  let key = base;
+function plantTypes() {
+  return allTypeOptions(CUSTOM_TYPES);
+}
+
+function slugifyType(name) {
+  const base =
+    String(name || "type")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "type";
+  const taken = new Set(plantTypes().map((type) => type.id));
+  let key = `custom-${base}`;
   let n = 2;
-  while (PRESETS[key]) {
-    key = `${base}-${n}`;
+  while (taken.has(key)) {
+    key = `custom-${base}-${n}`;
     n += 1;
   }
   return key;
 }
 
 async function persistCatalog() {
-  await saveConfig({ locations: LOCATIONS, plantTypes: PRESETS, theme: THEME });
+  await saveConfig({
+    locations: LOCATIONS,
+    customPlantTypes: CUSTOM_TYPES,
+    theme: THEME,
+    schemaVersion: SCHEMA_VERSION,
+    migrationReport: MIGRATION_REPORT,
+  });
 }
 
 function applyTheme(theme) {
@@ -362,7 +221,8 @@ function applyTheme(theme) {
 
 function applyConfig(config) {
   if (config?.locations?.length) LOCATIONS = config.locations;
-  if (config?.plantTypes && Object.keys(config.plantTypes).length) PRESETS = config.plantTypes;
+  if (Array.isArray(config?.customPlantTypes)) CUSTOM_TYPES = config.customPlantTypes;
+  if (config?.migrationReport) MIGRATION_REPORT = config.migrationReport;
   if (config?.theme) applyTheme(config.theme);
 }
 
@@ -380,12 +240,28 @@ function locationSelect(selected) {
   `;
 }
 
+function plantTypeSelect(selected, { includeAdd = false } = {}) {
+  const current = selected || "";
+  const options = plantTypes();
+  const extra = current && !options.some((type) => type.id === current);
+  return `
+    ${options
+      .map(
+        (type) =>
+          `<option value="${escapeAttr(type.id)}" ${current === type.id ? "selected" : ""}>${escapeHtml(type.label)}</option>`
+      )
+      .join("")}
+    ${extra ? `<option value="${escapeAttr(current)}" selected>${escapeHtml(current)}</option>` : ""}
+    ${includeAdd ? `<option value="${ADD_CUSTOM_TYPE_VALUE}">+ Add Custom Plant Type</option>` : ""}
+  `;
+}
+
 function decorate(plant) {
   return {
     ...plant,
     location: canonicalLocation(plant.location),
+    typeLabel: typeLabel(plant.plantType, CUSTOM_TYPES),
     water: waterStatus(plant),
-    mist: mistStatus(plant),
     fertilize: fertilizeStatus(plant),
     repot: repotStatus(plant),
   };
@@ -413,11 +289,122 @@ function groupPlants(plants) {
   return ordered;
 }
 
+function backTarget(route) {
+  if (route.name === "detail") return "#/";
+  if (route.name === "settings") return "#/";
+  if (route.name === "form") return route.id ? `#/plant/${route.id}` : "#/";
+  return "#/";
+}
+
+function renderToolbar(route) {
+  const isHome = route.name === "home";
+  const isForm = route.name === "form";
+  const isSettings = route.name === "settings";
+  toolbar.innerHTML = `
+    <nav class="app-toolbar-inner" aria-label="App">
+      ${
+        isHome
+          ? ""
+          : `<button class="icon-btn" type="button" data-go="${backTarget(route)}" aria-label="Back" title="Back">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg>
+      </button>`
+      }
+      <button class="toolbar-brand" type="button" data-go="#/" aria-label="Bochog Plant Care">
+        ${logoSvg()}
+        <span class="toolbar-brand-text">
+          <span class="eyebrow">Plant Care</span>
+          <span class="toolbar-title">Bochog</span>
+        </span>
+      </button>
+      ${isForm || isSettings ? `<button class="primary compact" type="submit" form="${isForm ? "plantForm" : "settingsForm"}">Save</button>` : ""}
+      <span class="toolbar-spacer"></span>
+      <button class="icon-btn" type="button" data-go="#/settings" ${isSettings ? "disabled" : ""} aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.1 7.1 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.77 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.89 14.52a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.43.34.69.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.26.12.55.02.69-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2Z"/>
+        </svg>
+      </button>
+      <button class="primary compact" type="button" data-go="#/new" ${isForm && !route.id ? "disabled" : ""}>Add Plant</button>
+    </nav>
+  `;
+}
+
+function listBlock(items) {
+  if (!items?.length) return "";
+  return `<ul class="knowledge-list">${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
+}
+
+function renderKnowledge(profile) {
+  if (!profile?.care) return "";
+  const watering = profile.care.watering || {};
+  const light = profile.care.light || {};
+  const pet = profile.education?.petSafety || {};
+  return `
+    <section class="knowledge">
+      <h2 class="section-title">Care guide</h2>
+      <p class="hint">${escapeHtml(profile.label)}${profile.matchedSpecies ? ` · ${escapeHtml(profile.matchedSpecies.name)}` : ""}${profile.custom ? " · general houseplant guide" : ""}</p>
+      <details class="knowledge-card" open>
+        <summary>Watering by season</summary>
+        <dl class="facts">
+          <div><dt>Spring</dt><dd>${escapeHtml(watering.spring || "—")}</dd></div>
+          <div><dt>Summer</dt><dd>${escapeHtml(watering.summer || "—")}</dd></div>
+          <div><dt>Fall</dt><dd>${escapeHtml(watering.fall || "—")}</dd></div>
+          <div><dt>Winter</dt><dd>${escapeHtml(watering.winter || "—")}</dd></div>
+        </dl>
+      </details>
+      <details class="knowledge-card">
+        <summary>Light, climate, and soil</summary>
+        <dl class="facts">
+          <div><dt>Low light</dt><dd>${escapeHtml(light.low || "—")}</dd></div>
+          <div><dt>Medium light</dt><dd>${escapeHtml(light.medium || "—")}</dd></div>
+          <div><dt>Bright indirect</dt><dd>${escapeHtml(light.bright || "—")}</dd></div>
+          <div><dt>Direct sun</dt><dd>${escapeHtml(light.direct || "—")}</dd></div>
+          <div><dt>Humidity</dt><dd>${escapeHtml(profile.care.humidity || "—")}</dd></div>
+          <div><dt>Temperature</dt><dd>${escapeHtml(profile.care.temperature || "—")}</dd></div>
+          <div><dt>Soil</dt><dd>${escapeHtml(profile.care.soil || "—")}</dd></div>
+          <div><dt>Fertilizer</dt><dd>${escapeHtml(profile.care.fertilizer || "—")}</dd></div>
+        </dl>
+      </details>
+      <details class="knowledge-card">
+        <summary>Maintenance</summary>
+        <dl class="facts">
+          <div><dt>Repotting</dt><dd>${escapeHtml(profile.maintenance?.repotting || "—")}</dd></div>
+          <div><dt>Pruning</dt><dd>${escapeHtml(profile.maintenance?.pruning || "—")}</dd></div>
+          <div><dt>Propagation</dt><dd>${escapeHtml(profile.maintenance?.propagation || "—")}</dd></div>
+          <div><dt>Growth rate</dt><dd>${escapeHtml(profile.maintenance?.growthRate || "—")}</dd></div>
+          <div><dt>Mature size</dt><dd>${escapeHtml(profile.maintenance?.matureSize || "—")}</dd></div>
+        </dl>
+      </details>
+      <details class="knowledge-card">
+        <summary>Troubleshooting</summary>
+        ${listBlock(profile.troubleshooting?.commonIssues)}
+        <dl class="facts">
+          <div><dt>Pest prevention</dt><dd>${escapeHtml(profile.troubleshooting?.pestPrevention || "—")}</dd></div>
+          <div><dt>Disease prevention</dt><dd>${escapeHtml(profile.troubleshooting?.diseasePrevention || "—")}</dd></div>
+          <div><dt>Overwatering</dt><dd>${escapeHtml(profile.troubleshooting?.overwatering || "—")}</dd></div>
+          <div><dt>Underwatering</dt><dd>${escapeHtml(profile.troubleshooting?.underwatering || "—")}</dd></div>
+        </dl>
+      </details>
+      <details class="knowledge-card">
+        <summary>Tips, trivia, and pet safety</summary>
+        <h3 class="knowledge-sub">Tips</h3>
+        ${listBlock(profile.education?.tips)}
+        <h3 class="knowledge-sub">Trivia</h3>
+        ${listBlock(profile.education?.trivia)}
+        <h3 class="knowledge-sub">Fun facts</h3>
+        ${listBlock(profile.education?.funFacts)}
+        <dl class="facts">
+          <div><dt>Cats</dt><dd>${escapeHtml(pet.cats || "—")}</dd></div>
+          <div><dt>Dogs</dt><dd>${escapeHtml(pet.dogs || "—")}</dd></div>
+        </dl>
+      </details>
+    </section>
+  `;
+}
+
 async function renderHome() {
   const { filter, location, plantType, query, selectMode, selected } = homeState;
   const q = query.trim().toLowerCase();
   const plants = (await listPlants()).map(decorate);
-  plants.sort((a, b) => (a.water.next || "0000-01-01").localeCompare(b.water.next || "0000-01-01"));
   const visible = plants.filter((p) => {
     if (filter === "now" && p.water.key !== "now" && p.water.key !== "overdue") return false;
     if (filter === "soon" && p.water.key !== "soon") return false;
@@ -425,30 +412,14 @@ async function renderHome() {
     if (location !== "all" && p.location !== location) return false;
     if (plantType !== "all" && (p.plantType || "") !== plantType) return false;
     if (!q) return true;
-    const typeLabel = PRESETS[p.plantType]?.label || "";
-    return [p.name, p.location, p.notes, typeLabel].join(" ").toLowerCase().includes(q);
+    return [p.name, p.location, p.notes, p.typeLabel].join(" ").toLowerCase().includes(q);
   });
   const groups = groupPlants(visible);
 
   app.classList.toggle("has-batch", selectMode);
   app.innerHTML = `
-    <header class="top">
-      <div class="brand">
-        ${logoSvg()}
-        <div>
-          <p class="eyebrow">Plant care</p>
-          <h1>Bochog</h1>
-        </div>
-      </div>
-      <div class="header-actions">
-        <button class="icon-btn" data-go="#/settings" aria-label="Settings" title="Settings">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.1 7.1 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.77 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.89 14.52a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.43.34.69.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.26.12.55.02.69-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2Z"/>
-          </svg>
-        </button>
-        <button class="ghost" id="selectToggle">${selectMode ? "Done" : "Select"}</button>
-        <button class="primary" data-go="#/new">Add plant</button>
-      </div>
+    <header class="top home-tools">
+      <button class="ghost" id="selectToggle">${selectMode ? "Done" : "Select"}</button>
     </header>
     <div class="row">
       <label class="field">Location
@@ -458,17 +429,16 @@ async function renderHome() {
           <option value="" ${location === "" ? "selected" : ""}>Unplaced</option>
         </select>
       </label>
-      <label class="field">Plant name (Type)
+      <label class="field">Plant type
         <select id="typeFilter">
           <option value="all" ${plantType === "all" ? "selected" : ""}>All types</option>
-          ${Object.entries(PRESETS)
-            .map(([key, preset]) => `<option value="${key}" ${plantType === key ? "selected" : ""}>${escapeHtml(preset.label)}</option>`)
+          ${plantTypes()
+            .map((type) => `<option value="${escapeAttr(type.id)}" ${plantType === type.id ? "selected" : ""}>${escapeHtml(type.label)}</option>`)
             .join("")}
-          <option value="" ${plantType === "" ? "selected" : ""}>Custom</option>
         </select>
       </label>
     </div>
-    <input class="search" id="search" type="search" placeholder="Search name, notes" value="${escapeAttr(query)}" />
+    <input class="search" id="search" type="search" placeholder="Search name, type, notes" value="${escapeAttr(query)}" />
     <div class="filters">
       ${["all", "now", "soon", "healthy"]
         .map(
@@ -489,9 +459,11 @@ async function renderHome() {
         : groups
             .map(
               (group) => `
-            <section class="room">
+            <section class="room" data-room="${escapeAttr(group.loc)}">
               <h2 class="room-title">${escapeHtml(group.loc)} <span>${group.plants.length}</span></h2>
-              <div class="list">${group.plants.map((p) => plantCard(p, selectMode, selected.has(p.id))).join("")}</div>
+              <div class="list">${group.plants
+                .map((p, i) => plantCard(p, selectMode, selected.has(p.id), i === 0, i === group.plants.length - 1))
+                .join("")}</div>
             </section>`
             )
             .join("")
@@ -500,17 +472,12 @@ async function renderHome() {
       selectMode
         ? `<div class="batch-bar">
             <button class="primary" id="batchWater" ${selected.size ? "" : "disabled"}>Water ${selected.size || ""}</button>
-            <button class="primary" id="batchMist" ${selected.size ? "" : "disabled"}>Mist</button>
             <button class="ghost" id="clearSelect">Clear</button>
           </div>`
         : ""
     }
   `;
 
-  const search = app.querySelector("#search");
-  if (search && document.activeElement === document.body) {
-    /* keep as is */
-  }
   for (const p of visible) {
     const img = app.querySelector(`[data-thumb="${p.id}"]`);
     if (!img) continue;
@@ -521,8 +488,11 @@ async function renderHome() {
   }
 }
 
-function plantCard(p, selectMode, isSelected) {
-  const extra = [p.fertilize?.key === "now" || p.fertilize?.key === "overdue" ? `<span class="badge soon">${p.fertilize.label}</span>` : "", p.repot?.key === "now" || p.repot?.key === "overdue" ? `<span class="badge soon">${p.repot.label}</span>` : ""].join("");
+function plantCard(p, selectMode, isSelected, isFirst, isLast) {
+  const extra = [
+    p.fertilize?.key === "now" || p.fertilize?.key === "overdue" ? `<span class="badge soon">${p.fertilize.label}</span>` : "",
+    p.repot?.key === "now" || p.repot?.key === "overdue" ? `<span class="badge soon">${p.repot.label}</span>` : "",
+  ].join("");
   const wateredToday = p.lastWatered === todayIso();
   return `
     <article class="card ${selectMode ? "selecting" : ""}">
@@ -531,10 +501,10 @@ function plantCard(p, selectMode, isSelected) {
         <div class="thumb placeholder" data-thumb="${p.id}">🌿</div>
         <div class="meta">
           <h3>${escapeHtml(p.name)}</h3>
+          <p class="where">${escapeHtml(p.typeLabel)}${p.location ? ` · ${escapeHtml(p.location)}` : ""}</p>
           <p class="when">Next water ${p.water.next ? prettyDate(p.water.next) : "—"}</p>
           <div class="badges">
             <span class="badge ${p.water.key}">${p.water.label}</span>
-            ${p.mist ? `<span class="badge mist">${p.mist.label}</span>` : ""}
             ${extra}
           </div>
         </div>
@@ -542,9 +512,15 @@ function plantCard(p, selectMode, isSelected) {
       ${
         selectMode
           ? ""
-          : `<button type="button" class="${wateredToday ? "ghost" : "primary"} water-btn" data-quick-water="${p.id}">${
-              wateredToday ? "Watered" : "Water"
-            }</button>`
+          : `<div class="card-actions">
+              <div class="order-btns">
+                <button type="button" class="icon-btn small" data-move="up" data-move-id="${p.id}" ${isFirst ? "disabled" : ""} aria-label="Move up" title="Move up">↑</button>
+                <button type="button" class="icon-btn small" data-move="down" data-move-id="${p.id}" ${isLast ? "disabled" : ""} aria-label="Move down" title="Move down">↓</button>
+              </div>
+              <button type="button" class="${wateredToday ? "ghost" : "primary"} water-btn" data-quick-water="${p.id}">${
+                wateredToday ? "Watered" : "Water"
+              }</button>
+            </div>`
       }
     </article>
   `;
@@ -553,7 +529,6 @@ function plantCard(p, selectMode, isSelected) {
 async function markCare(plant, type) {
   const date = todayIso();
   if (type === "water") plant.lastWatered = date;
-  if (type === "mist") plant.lastMisted = date;
   if (type === "fertilize") plant.lastFertilized = date;
   if (type === "repot") plant.lastRepotted = date;
   await savePlant(plant);
@@ -562,7 +537,9 @@ async function markCare(plant, type) {
 
 function nextCloneName(name, existingNames) {
   const taken = new Set(existingNames.map((n) => n.toLowerCase()));
-  const match = String(name || "Plant").trim().match(/^(.*?)(?:\s+(\d+))?$/);
+  const match = String(name || "Plant")
+    .trim()
+    .match(/^(.*?)(?:\s+(\d+))?$/);
   const stem = (match?.[1] || name || "Plant").trim();
   let n = match?.[2] ? Number(match[2]) + 1 : 2;
   let candidate = `${stem} ${n}`;
@@ -585,102 +562,132 @@ async function clonePlant(id) {
       plant.name,
       plants.map((p) => p.name)
     ),
+    sortOrder: (Number(plant.sortOrder) || 0) + 1,
     createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   };
+  delete clone.mistEveryDays;
+  delete clone.lastMisted;
   await savePlant(clone);
   await copyPhoto(id, newId);
   sessionStorage.setItem("bochogJustCloned", newId);
   go(`#/edit/${newId}`);
 }
 
+function formActions(extra = "") {
+  return `
+    <div class="form-actions">
+      <button class="primary" type="submit" form="plantForm">Save plant</button>
+      ${extra}
+    </div>
+  `;
+}
+
+async function addCustomType(label) {
+  const name = String(label || "").trim();
+  if (!name) return null;
+  const existing = plantTypes().find((type) => type.label.toLowerCase() === name.toLowerCase());
+  if (existing) return existing.id;
+  const id = slugifyType(name);
+  CUSTOM_TYPES.push({ id, label: name });
+  await persistCatalog();
+  return id;
+}
+
 async function renderSettings() {
   const locQ = settingsState.locQuery.trim().toLowerCase();
   const typeQ = settingsState.typeQuery.trim().toLowerCase();
   const locItems = LOCATIONS.map((loc, i) => ({ loc, i })).filter(({ loc }) => !locQ || loc.toLowerCase().includes(locQ));
-  const typeItems = Object.entries(PRESETS).filter(
-    ([, preset]) =>
-      !typeQ ||
-      [preset.label, preset.category].join(" ").toLowerCase().includes(typeQ)
-  );
+  const typeItems = plantTypes().filter((type) => !typeQ || type.label.toLowerCase().includes(typeQ));
+  const report = MIGRATION_REPORT;
   app.innerHTML = `
-    <button class="ghost" data-go="#/">← All plants</button>
-    <h1 style="margin: 8px 0 16px">Settings</h1>
+    <h1 class="page-title">Settings</h1>
 
-    <h2 class="section-title">Theme</h2>
-    <p class="hint">Choose a light or dark look for Bochog on this device.</p>
-    <div class="theme-row">
-      <button type="button" class="chip ${THEME === "light" ? "active" : ""}" data-theme-pick="light">Light</button>
-      <button type="button" class="chip ${THEME === "dark" ? "active" : ""}" data-theme-pick="dark">Dark</button>
-    </div>
+    <form id="settingsForm" class="form">
+      <h2 class="section-title">Theme</h2>
+      <p class="hint">Choose a light or dark look for Bochog on this device.</p>
+      <div class="theme-row">
+        <button type="button" class="chip ${THEME === "light" ? "active" : ""}" data-theme-pick="light">Light</button>
+        <button type="button" class="chip ${THEME === "dark" ? "active" : ""}" data-theme-pick="dark">Dark</button>
+      </div>
 
-    <h2 class="section-title">Backup</h2>
-    <p class="hint">Export includes photos, rooms, plant names, care logs, and schedules. Import replaces data on this device.</p>
-    <div class="footer-links">
-      <button class="ghost" id="exportBtn">Export backup</button>
-      <label class="ghost file-btn">Import backup<input id="importFile" type="file" accept="application/json" /></label>
-    </div>
+      <h2 class="section-title">Backup</h2>
+      <p class="hint">Export includes photos, rooms, plant types, names, care logs, and schedules. Import replaces data on this device. User plant data stays in this browser, not in the project folder.</p>
+      <div class="footer-links">
+        <button class="ghost" type="button" id="exportBtn">Export backup</button>
+        <label class="ghost file-btn">Import backup<input id="importFile" type="file" accept="application/json" /></label>
+      </div>
 
-    <h2 class="section-title">Locations</h2>
-    <p class="hint">Rooms used in the Location dropdown.</p>
-    <input class="search" id="locSearch" type="search" placeholder="Search rooms" value="${escapeAttr(settingsState.locQuery)}" />
-    <label class="field">Jump to a room
-      <select id="locJump">
-        <option value="">All rooms</option>
-        ${LOCATIONS.map((loc) => `<option value="${escapeAttr(loc)}" ${settingsState.locQuery === loc ? "selected" : ""}>${escapeHtml(loc)}</option>`).join("")}
-      </select>
-    </label>
-    <ul class="edit-list">
       ${
-        locItems.length
-          ? locItems
-              .map(
-                ({ loc, i }) => `
-        <li>
-          <input data-loc-index="${i}" value="${escapeAttr(loc)}" />
-          <button type="button" class="danger compact" data-del-loc="${i}">Delete</button>
-        </li>`
-              )
-              .join("")
-          : `<li class="hint">No rooms match.</li>`
+        report
+          ? `<h2 class="section-title">Last migration</h2>
+             <p class="hint">${escapeHtml(prettyDate(report.migratedAt?.slice(0, 10)))}: ${report.plantCount} plants kept. ${report.mistFieldsRemoved ? "Misting schedules were removed. " : ""}${report.uncertain.length + report.unmatched.length} needed a closer look.</p>
+             ${
+               report.uncertain.length || report.unmatched.length
+                 ? `<ul class="log">${[...report.uncertain, ...report.unmatched]
+                     .map(
+                       (row) =>
+                         `<li><strong>${escapeHtml(row.mappedName)}</strong> ${escapeHtml(row.reason)}</li>`
+                     )
+                     .join("")}</ul>`
+                 : `<p class="notes">Every plant mapped to a standard category.</p>`
+             }`
+          : ""
       }
-    </ul>
-    <div class="add-row">
-      <input id="newLocation" placeholder="New room" />
-      <button type="button" class="primary" id="addLocation">Add</button>
-    </div>
 
-    <h2 class="section-title">Plant name (Type)</h2>
-    <p class="hint">Names in the plant dropdown. Category is saved into notes when you pick one.</p>
-    <input class="search" id="typeSearch" type="search" placeholder="Search plant names" value="${escapeAttr(settingsState.typeQuery)}" />
-    <label class="field">Jump to a plant name
-      <select id="typeJump">
-        <option value="">All plant names</option>
-        ${Object.entries(PRESETS)
-          .map(([key, preset]) => `<option value="${key}" ${settingsState.typeQuery === preset.label ? "selected" : ""}>${escapeHtml(preset.label)}</option>`)
+      <h2 class="section-title">Locations</h2>
+      <p class="hint">Rooms used in the Location dropdown.</p>
+      <input class="search" id="locSearch" type="search" placeholder="Search rooms" value="${escapeAttr(settingsState.locQuery)}" />
+      <label class="field">Jump to a room
+        <select id="locJump">
+          <option value="">All rooms</option>
+          ${LOCATIONS.map((loc) => `<option value="${escapeAttr(loc)}" ${settingsState.locQuery === loc ? "selected" : ""}>${escapeHtml(loc)}</option>`).join("")}
+        </select>
+      </label>
+      <ul class="edit-list">
+        ${
+          locItems.length
+            ? locItems
+                .map(
+                  ({ loc, i }) => `
+          <li>
+            <input data-loc-index="${i}" value="${escapeAttr(loc)}" />
+            <button type="button" class="danger compact" data-del-loc="${i}">Delete</button>
+          </li>`
+                )
+                .join("")
+            : `<li class="hint">No rooms match.</li>`
+        }
+      </ul>
+      <div class="add-row">
+        <input id="newLocation" placeholder="New room" />
+        <button type="button" class="primary" id="addLocation">Add</button>
+      </div>
+
+      <h2 class="section-title">Plant types</h2>
+      <p class="hint">Built-in categories cannot be deleted. Add your own types for groups that are not in the list.</p>
+      <input class="search" id="typeSearch" type="search" placeholder="Search plant types" value="${escapeAttr(settingsState.typeQuery)}" />
+      <div class="type-list">
+        ${typeItems
+          .map((type) =>
+            type.custom
+              ? `<article class="type-card">
+                  <label>Custom type<input data-custom-label="${escapeAttr(type.id)}" value="${escapeAttr(type.label)}" /></label>
+                  <button type="button" class="danger compact" data-del-custom="${escapeAttr(type.id)}">Delete</button>
+                </article>`
+              : `<article class="type-card built-in"><strong>${escapeHtml(type.label)}</strong><span class="hint">Built-in</span></article>`
+          )
           .join("")}
-      </select>
-    </label>
-    <div class="type-list">
-      ${
-        typeItems.length
-          ? typeItems
-              .map(
-                ([key, preset]) => `
-        <article class="type-card">
-          <label>Name<input data-type-label="${key}" value="${escapeAttr(preset.label)}" /></label>
-          <label>Category<textarea data-type-cat="${key}">${escapeHtml(preset.category || "")}</textarea></label>
-          <button type="button" class="danger compact" data-del-type="${key}">Delete</button>
-        </article>`
-              )
-              .join("")
-          : `<p class="hint">No plant names match.</p>`
-      }
-    </div>
-    <div class="type-card">
-      <label>New name<input id="newTypeName" placeholder="Monstera" /></label>
-      <label>Category<textarea id="newTypeCategory" placeholder="Tropical foliage plant"></textarea></label>
-      <button type="button" class="primary" id="addType">Add plant name (Type)</button>
-    </div>
+      </div>
+      <div class="add-row">
+        <input id="newCustomType" placeholder="New plant type" />
+        <button type="button" class="primary" id="addCustomType">+ Add Custom Plant Type</button>
+      </div>
+
+      <div class="form-actions">
+        <button class="primary" type="submit">Save settings</button>
+      </div>
+    </form>
   `;
 }
 
@@ -693,31 +700,28 @@ async function renderDetail(id) {
   const decorated = decorate(plant);
   const photo = await photoFor(plant.id);
   const logs = await listLogs(plant.id);
+  const profile = getCareProfile(plant.plantType || MISC_TYPE_ID, plant.name, CUSTOM_TYPES);
   app.innerHTML = `
-    <button class="ghost" data-go="#/">← All plants</button>
     <div class="detail-hero">
       ${photo ? `<img src="${photo}" alt="${escapeHtml(plant.name)}" />` : `<div class="hero-fallback">🌿</div>`}
     </div>
     <header class="top">
       <div>
-        <p class="eyebrow">${escapeHtml(decorated.location || "Unplaced")}</p>
+        <p class="eyebrow">${escapeHtml(decorated.typeLabel)} · ${escapeHtml(decorated.location || "Unplaced")}</p>
         <h1>${escapeHtml(plant.name)}</h1>
-        ${plant.plantType && PRESETS[plant.plantType] ? `<p class="where">${escapeHtml(PRESETS[plant.plantType].category)}</p>` : ""}
       </div>
       <div class="header-actions">
-        <button class="ghost" data-clone="${plant.id}">Clone</button>
-        <button class="ghost" data-go="#/edit/${plant.id}">Edit</button>
+        <button class="ghost" type="button" data-clone="${plant.id}">Clone</button>
+        <button class="ghost" type="button" data-go="#/edit/${plant.id}">Edit</button>
       </div>
     </header>
     <div class="badges">
       <span class="badge ${decorated.water.key}">${decorated.water.label}</span>
-      ${decorated.mist ? `<span class="badge mist">${decorated.mist.label}</span>` : ""}
       ${decorated.fertilize ? `<span class="badge ${decorated.fertilize.key}">${decorated.fertilize.label}</span>` : ""}
       ${decorated.repot ? `<span class="badge ${decorated.repot.key}">${decorated.repot.label}</span>` : ""}
     </div>
     <div class="actions">
       <button class="primary" data-care="water">Mark watered</button>
-      <button class="primary" data-care="mist" ${plant.mistEveryDays ? "" : "disabled"}>Mark misted</button>
       <button class="primary" data-care="fertilize" ${plant.fertilizeEveryDays ? "" : "disabled"}>Mark fertilized</button>
       <button class="primary" data-care="repot" ${plant.repotEveryMonths ? "" : "disabled"}>Mark repotted</button>
     </div>
@@ -726,14 +730,13 @@ async function renderDetail(id) {
       <div class="stat"><span>Last watered</span><strong>${prettyDate(plant.lastWatered)}</strong></div>
       <div class="stat"><span>Next water</span><strong>${prettyDate(decorated.water.next)}</strong></div>
       <div class="stat"><span>Light</span><strong>${LIGHT[plant.light] || "—"}</strong></div>
-      <div class="stat"><span>Mist every</span><strong>${plant.mistEveryDays ? `${plant.mistEveryDays} days` : "Off"}</strong></div>
-      <div class="stat"><span>Last misted</span><strong>${prettyDate(plant.lastMisted)}</strong></div>
       <div class="stat"><span>Fertilize every</span><strong>${plant.fertilizeEveryDays ? `${plant.fertilizeEveryDays} days` : "Off"}</strong></div>
       <div class="stat"><span>Last fertilized</span><strong>${prettyDate(plant.lastFertilized)}</strong></div>
       <div class="stat"><span>Repot every</span><strong>${plant.repotEveryMonths ? `${plant.repotEveryMonths} months` : "Off"}</strong></div>
       <div class="stat"><span>Last repotted</span><strong>${prettyDate(plant.lastRepotted)}</strong></div>
     </div>
     ${plant.notes ? `<h2 class="section-title">Notes</h2><p class="notes">${escapeHtml(plant.notes)}</p>` : ""}
+    ${renderKnowledge(profile)}
     <h2 class="section-title">Care log</h2>
     ${
       logs.length
@@ -741,7 +744,7 @@ async function renderDetail(id) {
             .slice(0, 30)
             .map((row) => `<li><strong>${LOG_LABELS[row.type] || row.type}</strong> ${prettyDate(row.date)}</li>`)
             .join("")}</ol>`
-        : `<p class="hint">No history yet. Mark watered, misted, fertilized, or repotted to start the log.</p>`
+        : `<p class="hint">No history yet. Mark watered, fertilized, or repotted to start the log.</p>`
     }
   `;
 }
@@ -749,13 +752,11 @@ async function renderDetail(id) {
 function formValues(plant) {
   return {
     name: plant?.name || "",
-    plantType: plant?.plantType || "",
+    plantType: plant?.plantType || MISC_TYPE_ID,
     location: canonicalLocation(plant?.location || ""),
     light: plant?.light || "bright",
     waterEveryDays: plant?.waterEveryDays ?? 7,
-    mistEveryDays: plant?.mistEveryDays ?? "",
     lastWatered: plant?.lastWatered || "",
-    lastMisted: plant?.lastMisted || "",
     fertilizeEveryDays: plant?.fertilizeEveryDays ?? "",
     lastFertilized: plant?.lastFertilized || "",
     repotEveryMonths: plant?.repotEveryMonths ?? "",
@@ -764,29 +765,91 @@ function formValues(plant) {
   };
 }
 
+function applyTypeDefaults(form, typeId) {
+  const profile = getCareProfile(typeId, form.name.value, CUSTOM_TYPES);
+  if (!profile?.defaults) return;
+  form.light.value = profile.defaults.light || form.light.value;
+  form.waterEveryDays.value = profile.defaults.waterEveryDays ?? form.waterEveryDays.value;
+  form.fertilizeEveryDays.value = profile.defaults.fertilizeEveryDays || "";
+  form.repotEveryMonths.value = profile.defaults.repotEveryMonths || "";
+  updateSpeciesHints(typeId);
+}
+
+function updateSpeciesHints(typeId) {
+  const list = app.querySelector("#speciesHints");
+  if (!list) return;
+  list.innerHTML = speciesNamesForType(typeId)
+    .map((name) => `<option value="${escapeAttr(name)}"></option>`)
+    .join("");
+}
+
+function readPlantForm(form, plant) {
+  const data = new FormData(form);
+  const name = String(data.get("name") || "").trim();
+  const waterEveryDays = Number(data.get("waterEveryDays"));
+  if (!name) throw new Error("Please enter a plant name.");
+  if (!Number.isFinite(waterEveryDays) || waterEveryDays < 1) {
+    throw new Error("Watering interval must be at least 1 day.");
+  }
+  const fertilizeEveryDays = Number(data.get("fertilizeEveryDays")) || 0;
+  const repotEveryMonths = Number(data.get("repotEveryMonths")) || 0;
+  if (fertilizeEveryDays < 0 || repotEveryMonths < 0) {
+    throw new Error("Care intervals cannot be negative.");
+  }
+  return {
+    id: plant?.id || uid(),
+    name,
+    plantType: String(data.get("plantType") || MISC_TYPE_ID).trim() || MISC_TYPE_ID,
+    location: canonicalLocation(String(data.get("location") || "").trim()),
+    light: String(data.get("light")),
+    waterEveryDays,
+    lastWatered: String(data.get("lastWatered")) || null,
+    fertilizeEveryDays,
+    lastFertilized: String(data.get("lastFertilized")) || null,
+    repotEveryMonths,
+    lastRepotted: String(data.get("lastRepotted")) || null,
+    notes: String(data.get("notes")).trim(),
+    sortOrder: plant?.sortOrder,
+    createdAt: plant?.createdAt || new Date().toISOString(),
+  };
+}
+
+function showFormError(message) {
+  let el = app.querySelector(".form-error");
+  if (!el) {
+    el = document.createElement("p");
+    el.className = "form-error";
+    const form = app.querySelector("#plantForm") || app.querySelector("#settingsForm");
+    form?.prepend(el);
+  }
+  el.textContent = message;
+  el.hidden = !message;
+}
+
 async function renderForm(id) {
   const plant = id ? await getPlant(id) : null;
   const v = formValues(plant);
   const photo = plant ? await photoFor(plant.id) : null;
   const justCloned = plant && sessionStorage.getItem("bochogJustCloned") === plant.id;
   if (justCloned) sessionStorage.removeItem("bochogJustCloned");
+  const extra = plant
+    ? `<button class="ghost" type="button" id="cloneBtn">Clone as new plant</button>
+       <button class="danger" type="button" id="deleteBtn">Delete plant</button>`
+    : "";
   app.innerHTML = `
-    <div class="form-top">
-      <button class="ghost" type="button" data-go="${plant ? `#/plant/${plant.id}` : "#/"}">← Cancel</button>
-      <button class="primary" type="submit" form="plantForm">Save plant</button>
-    </div>
-    <h1 style="margin: 8px 0 16px">${justCloned ? "Cloned plant" : plant ? "Edit plant" : "New plant"}</h1>
-    ${justCloned ? `<p class="hint">Same photo, room, and watering schedule. Rename it or change the location, then save.</p>` : ""}
+    <h1 class="page-title">${justCloned ? "Cloned plant" : plant ? "Edit plant" : "New plant"}</h1>
+    ${justCloned ? `<p class="hint">Same photo, room, and watering schedule. Rename it or change the type, then save.</p>` : ""}
+    <p class="form-error" hidden></p>
     <form class="form" id="plantForm">
-      <label>Plant name (Type)
+      <label>Plant type
         <select id="preset" name="plantType">
-          <option value="">Custom</option>
-          ${Object.entries(PRESETS)
-            .map(([key, preset]) => `<option value="${key}" ${v.plantType === key ? "selected" : ""}>${escapeHtml(preset.label)}</option>`)
-            .join("")}
+          ${plantTypeSelect(v.plantType, { includeAdd: true })}
         </select>
       </label>
-      <label>Name<input name="name" required value="${escapeAttr(v.name)}" placeholder="Monstera" /></label>
+      <label>Plant name
+        <input name="name" required value="${escapeAttr(v.name)}" placeholder="Prince of Orange" list="speciesHints" />
+      </label>
+      <datalist id="speciesHints"></datalist>
       <div class="row">
         <label>Location
           <select name="location">${locationSelect(v.location)}</select>
@@ -808,11 +871,7 @@ async function renderForm(id) {
       </div>
       <div class="row">
         <label>Water every (days)<input name="waterEveryDays" type="number" min="1" required value="${v.waterEveryDays}" /></label>
-        <label>Mist every (days)<input name="mistEveryDays" type="number" min="0" placeholder="Off" value="${v.mistEveryDays}" /></label>
-      </div>
-      <div class="row">
         <label>Last watered<input name="lastWatered" type="date" value="${v.lastWatered}" /></label>
-        <label>Last misted<input name="lastMisted" type="date" value="${v.lastMisted}" /></label>
       </div>
       <div class="row">
         <label>Fertilize every (days)<input name="fertilizeEveryDays" type="number" min="0" placeholder="Off" value="${v.fertilizeEveryDays}" /></label>
@@ -823,57 +882,56 @@ async function renderForm(id) {
         <label>Last repotted<input name="lastRepotted" type="date" value="${v.lastRepotted}" /></label>
       </div>
       <label>Notes<textarea name="notes" placeholder="Likes to dry out a little…">${escapeHtml(v.notes)}</textarea></label>
-      ${plant ? `<button class="ghost" type="button" id="cloneBtn">Clone as new plant</button>` : ""}
-      ${plant ? `<button class="danger" type="button" id="deleteBtn">Delete plant</button>` : ""}
+      ${formActions(extra)}
     </form>
   `;
+  updateSpeciesHints(v.plantType);
 
   let photoBlob = null;
   app.querySelector("#photoInput").addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    photoBlob = await compressImage(file);
-    const url = URL.createObjectURL(photoBlob);
-    app.querySelector("#photoPreview").innerHTML = `<img src="${url}" alt="" />`;
+    try {
+      photoBlob = await compressImage(file);
+      const url = URL.createObjectURL(photoBlob);
+      app.querySelector("#photoPreview").innerHTML = `<img src="${url}" alt="" />`;
+    } catch (error) {
+      showFormError("Could not read that photo. Try another image.");
+      console.error(error);
+    }
   });
 
-  app.querySelector("#preset")?.addEventListener("change", (e) => {
-    const preset = PRESETS[e.target.value];
+  app.querySelector("#preset")?.addEventListener("change", async (e) => {
     const form = app.querySelector("#plantForm");
-    if (!preset) return;
-    form.name.value = preset.label;
-    form.light.value = preset.light;
-    form.waterEveryDays.value = preset.waterEveryDays;
-    form.mistEveryDays.value = preset.mistEveryDays || "";
-    form.fertilizeEveryDays.value = preset.fertilizeEveryDays || "";
-    form.repotEveryMonths.value = preset.repotEveryMonths || "";
-    if (!form.notes.value.trim()) form.notes.value = preset.category;
+    if (e.target.value === ADD_CUSTOM_TYPE_VALUE) {
+      const label = prompt("New plant type name");
+      const id = label ? await addCustomType(label) : null;
+      if (!id) {
+        e.target.value = v.plantType || MISC_TYPE_ID;
+        return;
+      }
+      const option = document.createElement("option");
+      option.value = id;
+      option.textContent = label.trim();
+      e.target.insertBefore(option, e.target.lastElementChild);
+      e.target.value = id;
+    }
+    applyTypeDefaults(form, e.target.value);
   });
 
   app.querySelector("#plantForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const data = new FormData(e.target);
-    const next = {
-      id: plant?.id || uid(),
-      name: String(data.get("name")).trim(),
-      plantType: String(data.get("plantType") || "").trim(),
-      location: canonicalLocation(String(data.get("location") || "").trim()),
-      light: String(data.get("light")),
-      waterEveryDays: Number(data.get("waterEveryDays")),
-      mistEveryDays: Number(data.get("mistEveryDays")) || 0,
-      lastWatered: String(data.get("lastWatered")) || null,
-      lastMisted: String(data.get("lastMisted")) || null,
-      fertilizeEveryDays: Number(data.get("fertilizeEveryDays")) || 0,
-      lastFertilized: String(data.get("lastFertilized")) || null,
-      repotEveryMonths: Number(data.get("repotEveryMonths")) || 0,
-      lastRepotted: String(data.get("lastRepotted")) || null,
-      notes: String(data.get("notes")).trim(),
-      createdAt: plant?.createdAt || new Date().toISOString(),
-    };
-    await savePlant(next);
-    if (photoBlob) await savePhoto(next.id, photoBlob);
-    photoUrls.delete(next.id);
-    go(`#/plant/${next.id}`);
+    try {
+      const next = readPlantForm(e.target, plant);
+      if (next.sortOrder == null) next.sortOrder = await nextSortOrder();
+      await savePlant(next);
+      if (photoBlob) await savePhoto(next.id, photoBlob);
+      photoUrls.delete(next.id);
+      go(`#/plant/${next.id}`);
+    } catch (error) {
+      showFormError(error.message || "Could not save this plant.");
+      console.error(error);
+    }
   });
 
   app.querySelector("#cloneBtn")?.addEventListener("click", () => clonePlant(plant.id));
@@ -925,13 +983,15 @@ function compressImage(file) {
 
 async function route() {
   const r = parseHash();
+  renderToolbar(r);
+  app.classList.remove("has-batch");
   if (r.name === "settings") return renderSettings();
   if (r.name === "detail") return renderDetail(r.id);
   if (r.name === "form") return renderForm(r.id);
   return renderHome();
 }
 
-app.addEventListener("click", (e) => {
+shell.addEventListener("click", (e) => {
   const themePick = e.target.closest("[data-theme-pick]")?.dataset.themePick;
   if (themePick) {
     e.preventDefault();
@@ -958,11 +1018,20 @@ app.addEventListener("click", (e) => {
   }
 });
 
-app.addEventListener("click", async (e) => {
+shell.addEventListener("click", async (e) => {
   if (e.target.id === "selectToggle") {
     homeState.selectMode = !homeState.selectMode;
     if (!homeState.selectMode) homeState.selected.clear();
     renderHome();
+    return;
+  }
+  const moveBtn = e.target.closest("[data-move]");
+  if (moveBtn) {
+    e.preventDefault();
+    const room = moveBtn.closest("[data-room]");
+    const peerIds = room ? [...room.querySelectorAll('[data-move="up"]')].map((btn) => btn.dataset.moveId) : null;
+    await movePlant(moveBtn.dataset.moveId, moveBtn.dataset.move, peerIds);
+    await renderHome();
     return;
   }
   const quickWater = e.target.closest("[data-quick-water]")?.dataset.quickWater;
@@ -980,12 +1049,11 @@ app.addEventListener("click", async (e) => {
     renderHome();
     return;
   }
-  if (e.target.id === "batchWater" || e.target.id === "batchMist") {
-    const type = e.target.id === "batchWater" ? "water" : "mist";
+  if (e.target.id === "batchWater") {
     const ids = [...homeState.selected];
     for (const id of ids) {
       const plant = await getPlant(id);
-      if (plant) await markCare(plant, type);
+      if (plant) await markCare(plant, "water");
     }
     homeState.selected.clear();
     homeState.selectMode = false;
@@ -1011,21 +1079,10 @@ app.addEventListener("click", async (e) => {
     renderSettings();
     return;
   }
-  if (e.target.id === "addType") {
-    const name = app.querySelector("#newTypeName")?.value.trim();
-    const category = app.querySelector("#newTypeCategory")?.value.trim() || "";
+  if (e.target.id === "addCustomType") {
+    const name = app.querySelector("#newCustomType")?.value.trim();
     if (!name) return;
-    const key = slugify(name);
-    PRESETS[key] = {
-      label: name,
-      category,
-      light: "medium",
-      waterEveryDays: 7,
-      mistEveryDays: 0,
-      fertilizeEveryDays: 30,
-      repotEveryMonths: 12,
-    };
-    await persistCatalog();
+    await addCustomType(name);
     renderSettings();
     return;
   }
@@ -1040,12 +1097,12 @@ app.addEventListener("click", async (e) => {
     renderSettings();
     return;
   }
-  const delType = e.target.closest("[data-del-type]")?.dataset.delType;
-  if (delType) {
-    const label = PRESETS[delType]?.label || delType;
-    if (!confirm(`Delete “${label}” from the plant name list?`)) return;
-    delete PRESETS[delType];
-    if (homeState.plantType === delType) homeState.plantType = "all";
+  const delCustom = e.target.closest("[data-del-custom]")?.dataset.delCustom;
+  if (delCustom) {
+    const label = CUSTOM_TYPES.find((type) => type.id === delCustom)?.label || delCustom;
+    if (!confirm(`Delete “${label}”? Plants of this type will keep the name until you edit them.`)) return;
+    CUSTOM_TYPES = CUSTOM_TYPES.filter((type) => type.id !== delCustom);
+    if (homeState.plantType === delCustom) homeState.plantType = "all";
     await persistCatalog();
     renderSettings();
     return;
@@ -1060,7 +1117,21 @@ app.addEventListener("click", async (e) => {
   }
 });
 
-app.addEventListener("change", async (e) => {
+shell.addEventListener("submit", async (e) => {
+  if (e.target.id !== "settingsForm") return;
+  e.preventDefault();
+  await persistCatalog();
+  const btn = e.target.querySelector('button[type="submit"]');
+  if (btn) {
+    const prev = btn.textContent;
+    btn.textContent = "Saved";
+    setTimeout(() => {
+      btn.textContent = prev;
+    }, 1200);
+  }
+});
+
+shell.addEventListener("change", async (e) => {
   if (e.target.dataset.locIndex !== undefined) {
     const index = Number(e.target.dataset.locIndex);
     const next = e.target.value.trim();
@@ -1081,32 +1152,20 @@ app.addEventListener("change", async (e) => {
     await persistCatalog();
     return;
   }
-  if (e.target.dataset.typeLabel) {
-    const key = e.target.dataset.typeLabel;
+  if (e.target.dataset.customLabel) {
+    const id = e.target.dataset.customLabel;
     const next = e.target.value.trim();
-    if (!next || !PRESETS[key]) {
-      e.target.value = PRESETS[key]?.label || "";
+    const type = CUSTOM_TYPES.find((item) => item.id === id);
+    if (!next || !type) {
+      e.target.value = type?.label || "";
       return;
     }
-    PRESETS[key].label = next;
-    await persistCatalog();
-    return;
-  }
-  if (e.target.dataset.typeCat) {
-    const key = e.target.dataset.typeCat;
-    if (!PRESETS[key]) return;
-    PRESETS[key].category = e.target.value;
+    type.label = next;
     await persistCatalog();
     return;
   }
   if (e.target.id === "locJump") {
     settingsState.locQuery = e.target.value;
-    renderSettings();
-    return;
-  }
-  if (e.target.id === "typeJump") {
-    const preset = PRESETS[e.target.value];
-    settingsState.typeQuery = preset ? preset.label : "";
     renderSettings();
     return;
   }
@@ -1130,15 +1189,22 @@ app.addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
   if (!confirm("Import will replace plants on this device. Continue?")) return;
-  const payload = JSON.parse(await file.text());
-  await importData(payload);
-  applyConfig(payload.config || (await getConfig()));
-  photoUrls.clear();
-  go("#/");
-  route();
+  try {
+    const payload = JSON.parse(await file.text());
+    const report = await importData(payload);
+    if (report) MIGRATION_REPORT = report;
+    applyConfig(payload.config || (await getConfig()));
+    applyConfig(await getConfig());
+    photoUrls.clear();
+    go("#/");
+    route();
+  } catch (error) {
+    alert("Could not import that backup. Check that it is a Bochog JSON export.");
+    console.error(error);
+  }
 });
 
-app.addEventListener("input", (e) => {
+shell.addEventListener("input", (e) => {
   const start = e.target.selectionStart;
   if (e.target.id === "search") {
     homeState.query = e.target.value;
@@ -1167,11 +1233,17 @@ window.addEventListener("hashchange", route);
 
 async function boot() {
   applyTheme(localStorage.getItem("bochog-theme") || "light");
+  renderToolbar(parseHash());
   try {
+    await loadCatalog();
+    const report = await migrateLocalData();
+    if (report) MIGRATION_REPORT = report;
     applyConfig(await getConfig());
     await persistCatalog();
   } catch (error) {
     console.error("Could not load settings", error);
+    app.innerHTML = `<section class="empty"><h2>Could not open the plant database</h2><p>Reload the page. Your plants are still on this device unless the browser data was cleared.</p></section>`;
+    return;
   }
   route();
 }
