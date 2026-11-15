@@ -708,6 +708,53 @@ textarea {
   font-size: 20px;
 }
 
+.fold { margin-bottom: 4px; }
+
+.fold-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 2px 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.fold-head .section-title {
+  margin: 0;
+  flex: 1;
+  font-size: 18px;
+}
+
+.fold-chevron {
+  color: var(--muted);
+  font-size: 12px;
+  transition: transform 0.15s ease;
+}
+
+.fold.collapsed .fold-chevron { transform: rotate(-90deg); }
+.fold.collapsed .fold-body { display: none; }
+
+.fold-actions {
+  display: flex;
+  gap: 14px;
+  margin: 2px 2px 12px;
+}
+
+.fold-subhead {
+  margin: 18px 0 8px;
+  font-size: 1rem;
+}
+
+.ghost.compact {
+  font-size: 12px;
+  padding: 4px 0;
+}
+
 .log {
   list-style: none;
   margin: 0;

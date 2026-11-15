@@ -26,6 +26,17 @@ import {
   typeLabel,
 } from "./knowledge.js";
 import { SCHEMA_VERSION } from "./migrate.js";
+import {
+  changePassword,
+  clearSyncSession,
+  isSyncEnabled,
+  loadSyncConfig,
+  login,
+  rememberDelete,
+  runPlantSync,
+  saveSyncConfig,
+  suggestedServerUrl,
+} from "./cloud-sync.js";
 
 const LIGHT = {
   low: "Low light",
@@ -224,6 +235,59 @@ function applyConfig(config) {
   if (Array.isArray(config?.customPlantTypes)) CUSTOM_TYPES = config.customPlantTypes;
   if (config?.migrationReport) MIGRATION_REPORT = config.migrationReport;
   if (config?.theme) applyTheme(config.theme);
+}
+
+const COLLAPSE_KEY = "bochog-plant-collapsed";
+
+function loadCollapsedGroups() {
+  try {
+    return JSON.parse(localStorage.getItem(COLLAPSE_KEY) || "{}") || {};
+  } catch {
+    return {};
+  }
+}
+
+function isCollapsed(key) {
+  return Boolean(loadCollapsedGroups()[key]);
+}
+
+function applyFoldState(key, collapsed) {
+  const groups = loadCollapsedGroups();
+  groups[key] = collapsed;
+  localStorage.setItem(COLLAPSE_KEY, JSON.stringify(groups));
+  const block = app.querySelector(`[data-collapse="${key}"]`);
+  if (block) {
+    block.classList.toggle("collapsed", collapsed);
+    const head = block.querySelector(".fold-head");
+    if (head) head.setAttribute("aria-expanded", collapsed ? "false" : "true");
+  }
+}
+
+function setCollapsed(key, collapsed) {
+  applyFoldState(key, collapsed);
+}
+
+function setCollapsedMany(keys, collapsed) {
+  for (const key of keys) applyFoldState(key, collapsed);
+}
+
+function collapseControls(keys) {
+  if (!keys.length) return "";
+  return `<div class="fold-actions">
+    <button type="button" class="ghost compact" data-collapse-all="${keys.join(",")}">Collapse all</button>
+    <button type="button" class="ghost compact" data-expand-all="${keys.join(",")}">Expand all</button>
+  </div>`;
+}
+
+function fold(key, title, body) {
+  const collapsed = isCollapsed(key);
+  return `<section class="fold ${collapsed ? "collapsed" : ""}" data-collapse="${key}">
+    <button type="button" class="fold-head" data-toggle="${key}" aria-expanded="${collapsed ? "false" : "true"}">
+      <span class="section-title">${escapeHtml(title)}</span>
+      <span class="fold-chevron" aria-hidden="true">▾</span>
+    </button>
+    <div class="fold-body">${body}</div>
+  </section>`;
 }
 
 function logoSvg() {
@@ -600,28 +664,85 @@ async function renderSettings() {
   const locItems = LOCATIONS.map((loc, i) => ({ loc, i })).filter(({ loc }) => !locQ || loc.toLowerCase().includes(locQ));
   const typeItems = plantTypes().filter((type) => !typeQ || type.label.toLowerCase().includes(typeQ));
   const report = MIGRATION_REPORT;
+  const syncCfg = loadSyncConfig();
+  const syncServerValue = syncCfg.serverUrl || suggestedServerUrl();
+  const settingKeys = [
+    "settings:theme",
+    "settings:sync",
+    "settings:backup",
+    ...(report ? ["settings:migration"] : []),
+    "settings:locations",
+    "settings:types",
+  ];
+  const syncBody = isSyncEnabled()
+    ? `<p class="hint">Synced with the household account on every device that uses the same Oracle URL.</p>
+      <p class="hint" id="syncStatus">Signed in as ${escapeHtml(syncCfg.username || "")}${
+        syncCfg.lastSyncAt
+          ? ` · last sync ${escapeHtml(syncCfg.lastSyncAt.slice(0, 19).replace("T", " "))} UTC`
+          : ""
+      }</p>
+      <label class="field">Server URL
+        <input id="syncServer" type="url" placeholder="https://140.238.58.1" value="${escapeAttr(syncServerValue)}" />
+      </label>
+      <div class="footer-links">
+        <button class="primary" type="button" id="syncNowBtn">Sync now</button>
+        <button class="ghost" type="button" id="syncLogoutBtn">Sign out</button>
+      </div>
+      <h3 class="fold-subhead">Change password</h3>
+      <p class="hint">Updates the household sync password on the server. Sign in again on other devices afterward.</p>
+      <label class="field">Current password
+        <input id="syncCurrentPass" type="password" autocomplete="current-password" />
+      </label>
+      <label class="field">New password
+        <input id="syncNewPass" type="password" autocomplete="new-password" />
+      </label>
+      <div class="footer-links">
+        <button class="ghost" type="button" id="syncChangePassBtn">Save new password</button>
+      </div>`
+    : `<p class="hint">Use the Oracle URLs on every device. Sign in with the same household account so plant data stays in sync.</p>
+      <label class="field">Server URL
+        <input id="syncServer" type="url" placeholder="https://140.238.58.1" value="${escapeAttr(syncServerValue)}" />
+      </label>
+      <label class="field">Username
+        <input id="syncUser" autocomplete="username" value="${escapeAttr(syncCfg.username || "bochog")}" />
+      </label>
+      <label class="field">Password
+        <input id="syncPass" type="password" autocomplete="current-password" />
+      </label>
+      <p class="hint" id="syncStatus">Not signed in</p>
+      <div class="footer-links">
+        <button class="primary" type="button" id="syncLoginBtn">Sign in</button>
+      </div>`;
+
   app.innerHTML = `
     <h1 class="page-title">Settings</h1>
-
+    ${collapseControls(settingKeys)}
     <form id="settingsForm" class="form">
-      <h2 class="section-title">Theme</h2>
-      <p class="hint">Choose a light or dark look for Bochog on this device.</p>
+      ${fold(
+        "settings:theme",
+        "Theme",
+        `<p class="hint">Choose a light or dark look for Bochog on this device.</p>
       <div class="theme-row">
         <button type="button" class="chip ${THEME === "light" ? "active" : ""}" data-theme-pick="light">Light</button>
         <button type="button" class="chip ${THEME === "dark" ? "active" : ""}" data-theme-pick="dark">Dark</button>
-      </div>
-
-      <h2 class="section-title">Backup</h2>
-      <p class="hint">Export includes photos, rooms, plant types, names, care logs, and schedules. Import replaces data on this device. User plant data stays in this browser, not in the project folder.</p>
+      </div>`
+      )}
+      ${fold("settings:sync", "Cloud sync", syncBody)}
+      ${fold(
+        "settings:backup",
+        "Backup",
+        `<p class="hint">Export includes photos, rooms, plant types, names, care logs, and schedules. Import replaces data on this device. User plant data stays in this browser, not in the project folder.</p>
       <div class="footer-links">
         <button class="ghost" type="button" id="exportBtn">Export backup</button>
         <label class="ghost file-btn">Import backup<input id="importFile" type="file" accept="application/json" /></label>
-      </div>
-
+      </div>`
+      )}
       ${
         report
-          ? `<h2 class="section-title">Last migration</h2>
-             <p class="hint">${escapeHtml(prettyDate(report.migratedAt?.slice(0, 10)))}: ${report.plantCount} plants kept. ${report.mistFieldsRemoved ? "Misting schedules were removed. " : ""}${report.uncertain.length + report.unmatched.length} needed a closer look.</p>
+          ? fold(
+              "settings:migration",
+              "Last migration",
+              `<p class="hint">${escapeHtml(prettyDate(report.migratedAt?.slice(0, 10)))}: ${report.plantCount} plants kept. ${report.mistFieldsRemoved ? "Misting schedules were removed. " : ""}${report.uncertain.length + report.unmatched.length} needed a closer look.</p>
              ${
                report.uncertain.length || report.unmatched.length
                  ? `<ul class="log">${[...report.uncertain, ...report.unmatched]
@@ -632,11 +753,13 @@ async function renderSettings() {
                      .join("")}</ul>`
                  : `<p class="notes">Every plant mapped to a standard category.</p>`
              }`
+            )
           : ""
       }
-
-      <h2 class="section-title">Locations</h2>
-      <p class="hint">Rooms used in the Location dropdown.</p>
+      ${fold(
+        "settings:locations",
+        "Locations",
+        `<p class="hint">Rooms used in the Location dropdown.</p>
       <input class="search" id="locSearch" type="search" placeholder="Search rooms" value="${escapeAttr(settingsState.locQuery)}" />
       <label class="field">Jump to a room
         <select id="locJump">
@@ -662,10 +785,12 @@ async function renderSettings() {
       <div class="add-row">
         <input id="newLocation" placeholder="New room" />
         <button type="button" class="primary" id="addLocation">Add</button>
-      </div>
-
-      <h2 class="section-title">Plant types</h2>
-      <p class="hint">Built-in categories cannot be deleted. Add your own types for groups that are not in the list.</p>
+      </div>`
+      )}
+      ${fold(
+        "settings:types",
+        "Plant types",
+        `<p class="hint">Built-in categories cannot be deleted. Add your own types for groups that are not in the list.</p>
       <input class="search" id="typeSearch" type="search" placeholder="Search plant types" value="${escapeAttr(settingsState.typeQuery)}" />
       <div class="type-list">
         ${typeItems
@@ -682,8 +807,8 @@ async function renderSettings() {
       <div class="add-row">
         <input id="newCustomType" placeholder="New plant type" />
         <button type="button" class="primary" id="addCustomType">+ Add Custom Plant Type</button>
-      </div>
-
+      </div>`
+      )}
       <div class="form-actions">
         <button class="primary" type="submit">Save settings</button>
       </div>
@@ -938,6 +1063,7 @@ async function renderForm(id) {
 
   app.querySelector("#deleteBtn")?.addEventListener("click", async () => {
     if (!confirm(`Delete ${plant.name}?`)) return;
+    rememberDelete("plants", plant.id);
     await deletePlant(plant.id);
     photoUrls.delete(plant.id);
     go("#/");
@@ -1019,6 +1145,24 @@ shell.addEventListener("click", (e) => {
 });
 
 shell.addEventListener("click", async (e) => {
+  const toggle = e.target.closest("[data-toggle]")?.dataset.toggle;
+  if (toggle) {
+    e.preventDefault();
+    setCollapsed(toggle, !isCollapsed(toggle));
+    return;
+  }
+  const collapseAll = e.target.closest("[data-collapse-all]")?.dataset.collapseAll;
+  if (collapseAll) {
+    e.preventDefault();
+    setCollapsedMany(collapseAll.split(",").filter(Boolean), true);
+    return;
+  }
+  const expandAll = e.target.closest("[data-expand-all]")?.dataset.expandAll;
+  if (expandAll) {
+    e.preventDefault();
+    setCollapsedMany(expandAll.split(",").filter(Boolean), false);
+    return;
+  }
   if (e.target.id === "selectToggle") {
     homeState.selectMode = !homeState.selectMode;
     if (!homeState.selectMode) homeState.selected.clear();
@@ -1104,6 +1248,53 @@ shell.addEventListener("click", async (e) => {
     CUSTOM_TYPES = CUSTOM_TYPES.filter((type) => type.id !== delCustom);
     if (homeState.plantType === delCustom) homeState.plantType = "all";
     await persistCatalog();
+    renderSettings();
+    return;
+  }
+  if (e.target.id === "syncLoginBtn") {
+    const serverUrl = app.querySelector("#syncServer")?.value.trim() || suggestedServerUrl();
+    const username = app.querySelector("#syncUser")?.value.trim() || "";
+    const password = app.querySelector("#syncPass")?.value || "";
+    try {
+      if (serverUrl) saveSyncConfig({ serverUrl });
+      await login(username, password, serverUrl);
+      await runPlantSync();
+      photoUrls.clear();
+      alert("Signed in and synced.");
+    } catch (err) {
+      alert(err.message || String(err));
+    }
+    renderSettings();
+    return;
+  }
+  if (e.target.id === "syncNowBtn") {
+    try {
+      const serverUrl = app.querySelector("#syncServer")?.value.trim() || suggestedServerUrl();
+      if (serverUrl) saveSyncConfig({ serverUrl });
+      await runPlantSync();
+      photoUrls.clear();
+      alert("Sync finished.");
+    } catch (err) {
+      alert(err.message || String(err));
+    }
+    renderSettings();
+    return;
+  }
+  if (e.target.id === "syncChangePassBtn") {
+    const currentPassword = app.querySelector("#syncCurrentPass")?.value || "";
+    const newPassword = app.querySelector("#syncNewPass")?.value || "";
+    try {
+      const result = await changePassword(currentPassword, newPassword);
+      if (result?.token) saveSyncConfig({ token: result.token, enabled: true });
+      alert("Password updated. Sign in again on your other devices with the new password.");
+    } catch (err) {
+      alert(err.message || String(err));
+    }
+    renderSettings();
+    return;
+  }
+  if (e.target.id === "syncLogoutBtn") {
+    clearSyncSession();
     renderSettings();
     return;
   }
@@ -1246,6 +1437,15 @@ async function boot() {
     return;
   }
   route();
+  if (isSyncEnabled()) {
+    runPlantSync()
+      .then(async () => {
+        applyConfig(await getConfig());
+        photoUrls.clear();
+        route();
+      })
+      .catch((err) => console.warn("cloud sync skipped", err));
+  }
 }
 
 boot();

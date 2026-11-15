@@ -145,12 +145,40 @@ export async function addLog(entry) {
     type: entry.type,
     date: entry.date,
     createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   };
   const db = await openDb();
   const tx = db.transaction("logs", "readwrite");
   tx.objectStore("logs").put(row);
   await txDone(tx);
   return row;
+}
+
+export async function upsertLog(row) {
+  if (!row?.id || row.type === "mist") return null;
+  const saved = {
+    ...row,
+    updatedAt: row.updatedAt || new Date().toISOString(),
+  };
+  const db = await openDb();
+  const tx = db.transaction("logs", "readwrite");
+  tx.objectStore("logs").put(saved);
+  await txDone(tx);
+  return saved;
+}
+
+export async function deleteLog(id) {
+  const db = await openDb();
+  const tx = db.transaction("logs", "readwrite");
+  tx.objectStore("logs").delete(id);
+  await txDone(tx);
+}
+
+export async function deletePhoto(id) {
+  const db = await openDb();
+  const tx = db.transaction("photos", "readwrite");
+  tx.objectStore("photos").delete(id);
+  await txDone(tx);
 }
 
 export async function listLogs(plantId) {
@@ -165,12 +193,12 @@ export async function listLogs(plantId) {
   return rows.filter((row) => row.type !== "mist");
 }
 
-async function listAllLogs() {
+export async function listAllLogs() {
   const db = await openDb();
   const tx = db.transaction("logs", "readonly");
   const rows = (await requestToPromise(tx.objectStore("logs").getAll())) || [];
   await txDone(tx);
-  return rows;
+  return rows.filter((row) => row.type !== "mist");
 }
 
 export async function getConfig() {
