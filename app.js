@@ -26,18 +26,6 @@ import {
   typeLabel,
 } from "./knowledge.js";
 import { SCHEMA_VERSION } from "./migrate.js";
-import {
-  changePassword,
-  clearSyncSession,
-  isSyncEnabled,
-  loadSyncConfig,
-  login,
-  rememberDelete,
-  runPlantSync,
-  saveSyncConfig,
-  suggestedServerUrl,
-} from "./cloud-sync.js";
-
 const LIGHT = {
   low: "Low light",
   medium: "Medium light",
@@ -664,55 +652,13 @@ async function renderSettings() {
   const locItems = LOCATIONS.map((loc, i) => ({ loc, i })).filter(({ loc }) => !locQ || loc.toLowerCase().includes(locQ));
   const typeItems = plantTypes().filter((type) => !typeQ || type.label.toLowerCase().includes(typeQ));
   const report = MIGRATION_REPORT;
-  const syncCfg = loadSyncConfig();
-  const syncServerValue = syncCfg.serverUrl || suggestedServerUrl();
   const settingKeys = [
     "settings:theme",
-    "settings:sync",
     "settings:backup",
     ...(report ? ["settings:migration"] : []),
     "settings:locations",
     "settings:types",
   ];
-  const syncBody = isSyncEnabled()
-    ? `<p class="hint">Synced with the household account on every device that uses the same Oracle URL.</p>
-      <p class="hint" id="syncStatus">Signed in as ${escapeHtml(syncCfg.username || "")}${
-        syncCfg.lastSyncAt
-          ? ` · last sync ${escapeHtml(syncCfg.lastSyncAt.slice(0, 19).replace("T", " "))} UTC`
-          : ""
-      }</p>
-      <label class="field">Server URL
-        <input id="syncServer" type="url" placeholder="https://140.238.58.1" value="${escapeAttr(syncServerValue)}" />
-      </label>
-      <div class="footer-links">
-        <button class="primary" type="button" id="syncNowBtn">Sync now</button>
-        <button class="ghost" type="button" id="syncLogoutBtn">Sign out</button>
-      </div>
-      <h3 class="fold-subhead">Change password</h3>
-      <p class="hint">Updates the household sync password on the server. Sign in again on other devices afterward.</p>
-      <label class="field">Current password
-        <input id="syncCurrentPass" type="password" autocomplete="current-password" />
-      </label>
-      <label class="field">New password
-        <input id="syncNewPass" type="password" autocomplete="new-password" />
-      </label>
-      <div class="footer-links">
-        <button class="ghost" type="button" id="syncChangePassBtn">Save new password</button>
-      </div>`
-    : `<p class="hint">Use the Oracle URLs on every device. Sign in with the same household account so plant data stays in sync.</p>
-      <label class="field">Server URL
-        <input id="syncServer" type="url" placeholder="https://140.238.58.1" value="${escapeAttr(syncServerValue)}" />
-      </label>
-      <label class="field">Username
-        <input id="syncUser" autocomplete="username" value="${escapeAttr(syncCfg.username || "bochog")}" />
-      </label>
-      <label class="field">Password
-        <input id="syncPass" type="password" autocomplete="current-password" />
-      </label>
-      <p class="hint" id="syncStatus">Not signed in</p>
-      <div class="footer-links">
-        <button class="primary" type="button" id="syncLoginBtn">Sign in</button>
-      </div>`;
 
   app.innerHTML = `
     <h1 class="page-title">Settings</h1>
@@ -727,11 +673,10 @@ async function renderSettings() {
         <button type="button" class="chip ${THEME === "dark" ? "active" : ""}" data-theme-pick="dark">Dark</button>
       </div>`
       )}
-      ${fold("settings:sync", "Cloud sync", syncBody)}
       ${fold(
         "settings:backup",
         "Backup",
-        `<p class="hint">Export includes photos, rooms, plant types, names, care logs, and schedules. Import replaces data on this device. User plant data stays in this browser, not in the project folder.</p>
+        `<p class="hint">Export includes photos, rooms, plant types, names, care logs, and schedules. To use another device, Export here, share the file (AirDrop / iCloud Drive), then Import there. Import replaces data on that device.</p>
       <div class="footer-links">
         <button class="ghost" type="button" id="exportBtn">Export backup</button>
         <label class="ghost file-btn">Import backup<input id="importFile" type="file" accept="application/json" /></label>
@@ -1063,7 +1008,6 @@ async function renderForm(id) {
 
   app.querySelector("#deleteBtn")?.addEventListener("click", async () => {
     if (!confirm(`Delete ${plant.name}?`)) return;
-    rememberDelete("plants", plant.id);
     await deletePlant(plant.id);
     photoUrls.delete(plant.id);
     go("#/");
@@ -1251,53 +1195,6 @@ shell.addEventListener("click", async (e) => {
     renderSettings();
     return;
   }
-  if (e.target.id === "syncLoginBtn") {
-    const serverUrl = app.querySelector("#syncServer")?.value.trim() || suggestedServerUrl();
-    const username = app.querySelector("#syncUser")?.value.trim() || "";
-    const password = app.querySelector("#syncPass")?.value || "";
-    try {
-      if (serverUrl) saveSyncConfig({ serverUrl });
-      await login(username, password, serverUrl);
-      await runPlantSync();
-      photoUrls.clear();
-      alert("Signed in and synced.");
-    } catch (err) {
-      alert(err.message || String(err));
-    }
-    renderSettings();
-    return;
-  }
-  if (e.target.id === "syncNowBtn") {
-    try {
-      const serverUrl = app.querySelector("#syncServer")?.value.trim() || suggestedServerUrl();
-      if (serverUrl) saveSyncConfig({ serverUrl });
-      await runPlantSync();
-      photoUrls.clear();
-      alert("Sync finished.");
-    } catch (err) {
-      alert(err.message || String(err));
-    }
-    renderSettings();
-    return;
-  }
-  if (e.target.id === "syncChangePassBtn") {
-    const currentPassword = app.querySelector("#syncCurrentPass")?.value || "";
-    const newPassword = app.querySelector("#syncNewPass")?.value || "";
-    try {
-      const result = await changePassword(currentPassword, newPassword);
-      if (result?.token) saveSyncConfig({ token: result.token, enabled: true });
-      alert("Password updated. Sign in again on your other devices with the new password.");
-    } catch (err) {
-      alert(err.message || String(err));
-    }
-    renderSettings();
-    return;
-  }
-  if (e.target.id === "syncLogoutBtn") {
-    clearSyncSession();
-    renderSettings();
-    return;
-  }
   if (e.target.id === "exportBtn") {
     const data = await exportData();
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -1437,15 +1334,6 @@ async function boot() {
     return;
   }
   route();
-  if (isSyncEnabled()) {
-    runPlantSync()
-      .then(async () => {
-        applyConfig(await getConfig());
-        photoUrls.clear();
-        route();
-      })
-      .catch((err) => console.warn("cloud sync skipped", err));
-  }
 }
 
 boot();

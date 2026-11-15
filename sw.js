@@ -1,14 +1,12 @@
-const CACHE = "bochog-v17";
+const CACHE = "bochog-v18";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=17",
-  "./app.js?v=17",
+  "./styles.css?v=18",
+  "./app.js?v=18",
   "./db.js",
   "./knowledge.js",
   "./migrate.js",
-  "./sync-client.js",
-  "./cloud-sync.js",
   "./knowledge/catalog.json",
   "./manifest.webmanifest",
   "./apple-touch-icon.png",
@@ -35,7 +33,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
-  if (url.pathname.startsWith("/api/")) return;
+  if (url.origin !== self.location.origin) return;
 
   event.respondWith(
     fetch(event.request)
