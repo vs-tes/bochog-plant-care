@@ -68,10 +68,10 @@ export async function getPlant(id) {
   return row;
 }
 
-export async function savePlant(plant) {
+export async function savePlant(plant, { preserveUpdatedAt = false } = {}) {
   const row = {
     ...plant,
-    updatedAt: new Date().toISOString(),
+    updatedAt: preserveUpdatedAt && plant.updatedAt ? plant.updatedAt : new Date().toISOString(),
   };
   delete row.mistEveryDays;
   delete row.lastMisted;
@@ -112,10 +112,49 @@ export async function deletePlant(id) {
   await txDone(tx);
 }
 
-export async function savePhoto(id, blob) {
+export async function savePhoto(id, blob, updatedAt, { dirty = true } = {}) {
   const db = await openDb();
   const tx = db.transaction("photos", "readwrite");
-  tx.objectStore("photos").put({ id, blob });
+  tx.objectStore("photos").put({
+    id,
+    blob,
+    dirty: Boolean(dirty),
+    updatedAt: updatedAt || new Date().toISOString(),
+  });
+  await txDone(tx);
+}
+
+export async function readPhotoBlob(id) {
+  const db = await openDb();
+  const tx = db.transaction("photos", "readonly");
+  const row = await requestToPromise(tx.objectStore("photos").get(id));
+  await txDone(tx);
+  return row?.blob || null;
+}
+
+export async function listPhotoStamps() {
+  const db = await openDb();
+  const tx = db.transaction("photos", "readonly");
+  const rows = (await requestToPromise(tx.objectStore("photos").getAll())) || [];
+  await txDone(tx);
+  return rows
+    .filter((row) => row?.blob)
+    .map((row) => ({ id: row.id, updatedAt: row.updatedAt || "", dirty: Boolean(row.dirty) }));
+}
+
+export async function listDirtyPhotos() {
+  const rows = await listPhotoStamps();
+  return rows.filter((row) => row.dirty);
+}
+
+export async function markPhotoClean(id, updatedAt) {
+  const db = await openDb();
+  const tx = db.transaction("photos", "readwrite");
+  const store = tx.objectStore("photos");
+  const row = await requestToPromise(store.get(id));
+  if (row) {
+    store.put({ ...row, dirty: false, updatedAt: updatedAt || row.updatedAt || new Date().toISOString() });
+  }
   await txDone(tx);
 }
 
@@ -125,7 +164,9 @@ export async function copyPhoto(fromId, toId) {
   const tx = db.transaction("photos", "readwrite");
   const store = tx.objectStore("photos");
   const row = await requestToPromise(store.get(fromId));
-  if (row?.blob) store.put({ id: toId, blob: row.blob });
+  if (row?.blob) {
+    store.put({ id: toId, blob: row.blob, dirty: true, updatedAt: new Date().toISOString() });
+  }
   await txDone(tx);
 }
 
@@ -210,7 +251,7 @@ export async function getConfig() {
   return row;
 }
 
-export async function saveConfig(config) {
+export async function saveConfig(config, { preserveUpdatedAt = false } = {}) {
   const db = await openDb();
   const tx = db.transaction("settings", "readwrite");
   tx.objectStore("settings").put({
@@ -220,7 +261,7 @@ export async function saveConfig(config) {
     theme: config.theme || "light",
     schemaVersion: config.schemaVersion || SCHEMA_VERSION,
     migrationReport: config.migrationReport || null,
-    updatedAt: new Date().toISOString(),
+    updatedAt: preserveUpdatedAt && config.updatedAt ? config.updatedAt : new Date().toISOString(),
   });
   await txDone(tx);
 }
@@ -319,16 +360,7 @@ export async function migrateLocalData() {
   const config = await getConfig();
   const plants = await listPlants();
   if (!needsMigration(config, plants)) return config?.migrationReport || null;
-  if (!plants.length && !config?.plantTypes) {
-    await saveConfig({
-      locations: config?.locations || [],
-      customPlantTypes: config?.customPlantTypes || [],
-      theme: config?.theme || "light",
-      schemaVersion: SCHEMA_VERSION,
-      migrationReport: null,
-    });
-    return null;
-  }
+  if (!plants.length && !config?.plantTypes) return null;
 
   const snapshot = await exportData();
   await writeBackup(snapshot);
