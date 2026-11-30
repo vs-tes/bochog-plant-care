@@ -17,6 +17,19 @@ import {
   savePlant,
 } from "./db.js";
 import {
+  changePassword,
+  clearSyncSession,
+  isSyncEnabled,
+  loadSyncConfig,
+  login,
+  normalizeStoredConfig,
+  rememberDelete,
+  runPlantSync,
+} from "./cloud-sync.js";
+
+document.documentElement.dataset.booted = "1";
+normalizeStoredConfig();
+import {
   ADD_CUSTOM_TYPE_VALUE,
   allTypeOptions,
   getCareProfile,
@@ -68,6 +81,8 @@ const homeState = {
   selectMode: false,
   selected: new Set(),
 };
+let syncMessage = "";
+
 const settingsState = {
   locQuery: "",
   typeQuery: "",
@@ -261,9 +276,9 @@ function setCollapsedMany(keys, collapsed) {
 
 function collapseControls(keys) {
   if (!keys.length) return "";
-  return `<div class="fold-actions">
-    <button type="button" class="ghost compact" data-collapse-all="${keys.join(",")}">Collapse all</button>
-    <button type="button" class="ghost compact" data-expand-all="${keys.join(",")}">Expand all</button>
+  return `<div class="fold-actions" role="group" aria-label="Option groups">
+    <button type="button" class="chip" data-collapse-all="${keys.join(",")}">Collapse all</button>
+    <button type="button" class="chip" data-expand-all="${keys.join(",")}">Expand all</button>
   </div>`;
 }
 
@@ -453,6 +468,101 @@ function renderKnowledge(profile) {
   `;
 }
 
+function syncPanel({ compact = false } = {}) {
+  const cfg = loadSyncConfig();
+  const signedIn = isSyncEnabled();
+  const note =
+    "This screen keeps its own copy. A home-screen icon does not share Safari’s login, so sign in on the icon itself. Use the Oracle address, not GitHub Pages.";
+  if (signedIn) {
+    const line =
+      syncMessage ||
+      (cfg.lastSyncAt ? `Last sync ${cfg.lastSyncAt.slice(0, 16).replace("T", " ")} UTC` : "Signed in");
+    if (compact) {
+      return `<p class="sync-line" data-sync-status>Signed in as ${escapeHtml(cfg.username || "household")}. ${escapeHtml(line)}</p>`;
+    }
+    return `<section class="sync-card">
+      <h2>Household sync</h2>
+      <p class="hint">Signed in as ${escapeHtml(cfg.username || "")}. ${escapeHtml(note)}</p>
+      <p class="hint" data-sync-status>${escapeHtml(line)}</p>
+      <div class="footer-links">
+        <button class="primary" type="button" data-sync-now>Sync now</button>
+        <button class="ghost" type="button" data-sync-out>Sign out</button>
+      </div>
+      <form data-sync-password-form>
+        <h3 class="fold-subhead">Change password</h3>
+        <label>Current password
+          <input data-sync-current type="password" autocomplete="current-password" />
+        </label>
+        <label>New password
+          <input data-sync-next type="password" autocomplete="new-password" />
+        </label>
+        <button class="ghost" type="submit">Save new password</button>
+      </form>
+    </section>`;
+  }
+  return `<form class="sync-card" data-sync-form>
+    <h2>Sign in to load your plants</h2>
+    <p class="hint">${escapeHtml(note)}</p>
+    <label>Username
+      <input data-sync-user name="username" autocomplete="username" value="${escapeAttr(cfg.username || "bochog")}" />
+    </label>
+    <label>Password
+      <input data-sync-pass name="password" type="password" autocomplete="current-password" />
+    </label>
+    <p class="hint" data-sync-status>${escapeHtml(syncMessage)}</p>
+    <button class="primary" type="submit">Sign in</button>
+  </form>`;
+}
+
+async function refreshSynced() {
+  applyConfig(await getConfig());
+  await route();
+}
+
+let syncing = false;
+
+async function finishSync() {
+  if (syncing) return;
+  syncing = true;
+  syncMessage = "Loading your plants…";
+  try {
+    await route();
+    await runPlantSync({
+      onRecords: async () => {
+        syncMessage = "Plants loaded.";
+        await refreshSynced();
+      },
+    });
+    syncMessage = "Synced.";
+    await refreshSynced();
+  } catch (err) {
+    syncMessage = err.message || String(err);
+    await route();
+  } finally {
+    syncing = false;
+  }
+}
+
+async function signIn(form) {
+  const username = form.querySelector("[data-sync-user]")?.value.trim() || "";
+  const password = form.querySelector("[data-sync-pass]")?.value || "";
+  if (!username || !password) {
+    syncMessage = "Enter the household username and password.";
+    await route();
+    return;
+  }
+  const status = form.querySelector("[data-sync-status]");
+  if (status) status.textContent = "Signing in…";
+  try {
+    await login(username, password);
+  } catch (err) {
+    syncMessage = err.message || String(err);
+    await route();
+    return;
+  }
+  await finishSync();
+}
+
 async function renderHome() {
   const { filter, location, plantType, query, selectMode, selected } = homeState;
   const q = query.trim().toLowerCase();
@@ -470,6 +580,7 @@ async function renderHome() {
 
   app.classList.toggle("has-batch", selectMode);
   app.innerHTML = `
+    ${syncPanel({ compact: true })}
     <header class="top home-tools">
       <button class="ghost" id="selectToggle">${selectMode ? "Done" : "Select"}</button>
     </header>
@@ -505,7 +616,7 @@ async function renderHome() {
       visible.length === 0
         ? `<section class="empty">
             <h2>${plants.length ? "No matching plants" : "No plants here yet"}</h2>
-            <p>${plants.length ? "Try another search or filter." : "Add a plant, take a photo, and Bochog will keep the watering dates for you."}</p>
+            <p>${plants.length ? "Try another search or filter." : isSyncEnabled() ? "Add a plant, take a photo, and Bochog will keep the watering dates for you." : "Sign in above to download the plants saved for this household."}</p>
             ${plants.length ? "" : `<button class="primary" data-go="#/new">Add your first plant</button>`}
           </section>`
         : groups
@@ -662,6 +773,7 @@ async function renderSettings() {
 
   app.innerHTML = `
     <h1 class="page-title">Settings</h1>
+    ${syncPanel({ compact: false })}
     ${collapseControls(settingKeys)}
     <form id="settingsForm" class="form">
       ${fold(
@@ -1008,6 +1120,7 @@ async function renderForm(id) {
 
   app.querySelector("#deleteBtn")?.addEventListener("click", async () => {
     if (!confirm(`Delete ${plant.name}?`)) return;
+    rememberDelete("plants", plant.id);
     await deletePlant(plant.id);
     photoUrls.delete(plant.id);
     go("#/");
@@ -1089,6 +1202,18 @@ shell.addEventListener("click", (e) => {
 });
 
 shell.addEventListener("click", async (e) => {
+  if (e.target.closest("[data-sync-now]")) {
+    e.preventDefault();
+    await finishSync();
+    return;
+  }
+  if (e.target.closest("[data-sync-out]")) {
+    e.preventDefault();
+    clearSyncSession();
+    syncMessage = "Signed out on this device.";
+    await route();
+    return;
+  }
   const toggle = e.target.closest("[data-toggle]")?.dataset.toggle;
   if (toggle) {
     e.preventDefault();
@@ -1206,6 +1331,24 @@ shell.addEventListener("click", async (e) => {
 });
 
 shell.addEventListener("submit", async (e) => {
+  if (e.target.matches("[data-sync-form]")) {
+    e.preventDefault();
+    await signIn(e.target);
+    return;
+  }
+  if (e.target.matches("[data-sync-password-form]")) {
+    e.preventDefault();
+    const currentPassword = e.target.querySelector("[data-sync-current]")?.value || "";
+    const newPassword = e.target.querySelector("[data-sync-next]")?.value || "";
+    try {
+      await changePassword(currentPassword, newPassword);
+      syncMessage = "Password updated. Sign in again on your other devices.";
+    } catch (err) {
+      syncMessage = err.message || String(err);
+    }
+    await route();
+    return;
+  }
   if (e.target.id !== "settingsForm") return;
   e.preventDefault();
   await persistCatalog();
@@ -1324,20 +1467,29 @@ async function boot() {
   renderToolbar(parseHash());
   try {
     await loadCatalog();
-    const report = await migrateLocalData();
-    if (report) MIGRATION_REPORT = report;
+    const existing = await listPlants();
+    if (existing.length) {
+      const report = await migrateLocalData();
+      if (report) MIGRATION_REPORT = report;
+    }
     applyConfig(await getConfig());
-    await persistCatalog();
+    await route();
   } catch (error) {
     console.error("Could not load settings", error);
-    app.innerHTML = `<section class="empty"><h2>Could not open the plant database</h2><p>Reload the page. Your plants are still on this device unless the browser data was cleared.</p></section>`;
+    app.innerHTML = `<section class="empty"><h2>Could not open the plant database</h2><p>Reload the page. If this is the home-screen icon, sign in on this screen after it opens.</p></section>`;
     return;
   }
-  route();
+  if (isSyncEnabled()) finishSync().catch((err) => console.warn("cloud sync skipped", err));
 }
 
 boot();
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js");
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (refreshing) return;
+    refreshing = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
 }
